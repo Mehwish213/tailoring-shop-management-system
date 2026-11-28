@@ -19,7 +19,8 @@ Bootstrap and icons load from a CDN, so the first page load needs internet.
 
 ## 2. Demo logins
 
-These accounts are for local development and are intentionally not shown on the public login page.
+These accounts are created only when `python seed.py` seeds an empty database. They are for local
+development and are intentionally not shown on the public login page.
 
 | Role | Username | Password |
 |---|---|---|
@@ -32,10 +33,17 @@ username and password were typed in the form.
 
 ## 3. Accounts, approvals, and sessions
 
-Customers can create an account from the login page using an email, username, phone,
-password, and measurement category. Employee self-registration creates a disabled
-account; an admin must approve it from **Admin → Employees** before the employee can
-sign in. Admin-created employees continue to be active immediately.
+Customers can create an account from the public homepage using an email, username, phone,
+password, and measurement category. If a database has no administrator account, the homepage
+also offers one-time shop-admin setup; after creating the account, the sign-in modal opens on the
+homepage, and the setup option closes once an admin exists. Running `python seed.py` creates the
+local demo admin (`admin` / `admin123`), so the one-time setup option is intentionally hidden in
+that seeded development database. For production, provision the first admin through a trusted
+installation process rather than leaving public setup available during normal operation.
+
+Employee self-registration creates a disabled account; an admin must approve it from
+**Admin → Employees** before the employee can sign in. Admin-created employees continue to be
+active immediately.
 
 Browser tabs in one profile intentionally share a login cookie. To test multiple
 roles at once:

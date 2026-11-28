@@ -133,6 +133,7 @@
           <select class="form-select" id="register-account-type" name="account_type">
             <option value="customer" {{ 'selected' if registration_form.get('account_type', 'customer') == 'customer' }}>Customer</option>
             <option value="employee" {{ 'selected' if registration_form.get('account_type') == 'employee' }}>Employee (requires admin approval)</option>
+            {% if can_create_admin %}<option value="admin" {{ 'selected' if registration_form.get('account_type') == 'admin' }}>Shop administrator (one-time setup)</option>{% endif %}
           </select>
         </div>
         <div class="mb-3">
@@ -147,7 +148,7 @@
           <label class="form-label" for="register-username">Username</label>
           <input class="form-control" id="register-username" name="username" value="{{ registration_form.get('username', '') }}" required autocomplete="username">
         </div>
-        <div class="mb-3">
+        <div class="mb-3" id="register-phone-field">
           <label class="form-label" for="register-phone">Phone number</label>
           <input class="form-control" type="tel" id="register-phone" name="phone" value="{{ registration_form.get('phone', '') }}" required autocomplete="tel">
         </div>
@@ -201,13 +202,17 @@
     var type = document.getElementById("register-account-type");
     var categoryField = document.getElementById("register-category-field");
     var addressField = document.getElementById("register-address-field");
+    var phoneField = document.getElementById("register-phone-field");
     var category = document.getElementById("register-category-id");
-    if (!type || !categoryField || !addressField || !category) return;
+    var phone = document.getElementById("register-phone");
+    if (!type || !categoryField || !addressField || !phoneField || !category || !phone) return;
     function updateRegistrationFields() {
       var isCustomer = type.value === "customer";
       categoryField.hidden = !isCustomer;
       addressField.hidden = !isCustomer;
       category.required = isCustomer;
+      phoneField.hidden = type.value === "admin";
+      phone.required = type.value !== "admin";
     }
     type.addEventListener("change", updateRegistrationFields);
     updateRegistrationFields();

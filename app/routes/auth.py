@@ -7,7 +7,7 @@ from flask_login import current_user, login_required, login_user, logout_user
 from sqlalchemy import func, or_
 
 from app import db
-from app.models import (Customer, CustomerCategory, Designation, Employee, LoginLog, Notification, User)
+from app.models import (Customer, CustomerCategory, Designation, Employee, LoginLog, Notification, Role, User)
 from app.utils.audit import log_action
 from app.utils.helpers import get_role, next_code, paginate
 from app.utils.notify import notify_admins
@@ -16,6 +16,13 @@ bp = Blueprint("auth", __name__)
 
 HOME = {"admin": "admin.dashboard", "employee": "employee.dashboard", "customer": "customer.dashboard"}
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def initial_admin_setup_available():
+    admin_role = Role.query.filter_by(name="admin").one_or_none()
+    return bool(admin_role and not User.query.filter_by(
+        role_id=admin_role.id, is_deleted=False
+    ).first())
 
 
 @bp.route("/")
@@ -28,6 +35,7 @@ def index():
         "public/home.html",
         categories=categories,
         registration_form=registration_form,
+        can_create_admin=initial_admin_setup_available(),
     )
 
 
@@ -90,15 +98,20 @@ def register():
         "address": f.get("address", "").strip(),
     }
     errors = []
-    if account_type not in {"customer", "employee"}:
+    if account_type not in {"customer", "employee", "admin"}:
         abort(400)
+    if account_type == "admin" and not initial_admin_setup_available():
+        flash("The initial admin account has already been created.", "warning")
+        return redirect(url_for("auth.index", register="1"))
     if len(name) < 3:
         errors.append("Full name must have at least 3 characters.")
     if not EMAIL_RE.fullmatch(email):
         errors.append("Enter a valid email address.")
     if len(username) < 3:
         errors.append("Username must have at least 3 characters.")
-    if not phone.replace("+", "").replace("-", "").isdigit() or not 7 <= len(phone) <= 15:
+    if account_type != "admin" and (
+        not phone.replace("+", "").replace("-", "").isdigit() or not 7 <= len(phone) <= 15
+    ):
         errors.append("Enter a valid phone number (7-15 digits).")
     if len(password) < 8:
         errors.append("Password must have at least 8 characters.")
@@ -115,10 +128,12 @@ def register():
             errors.append("Select your customer category.")
         if Customer.query.filter_by(phone=phone).first():
             errors.append("An account already uses that phone number.")
-    else:
+    elif account_type == "employee":
         category = None
         if Employee.query.filter_by(phone=phone).first():
             errors.append("An employee account already uses that phone number.")
+    else:
+        category = None
     if errors:
         for error in errors:
             flash(error, "danger")
@@ -134,10 +149,15 @@ def register():
             return redirect(url_for("auth.index", register="1"))
 
     user = User(username=username, email=email, full_name=name,
-                role_id=get_role(account_type).id, is_enabled=(account_type == "customer"))
+                role_id=get_role(account_type).id, is_enabled=(account_type != "employee"))
     user.set_password(password)
     db.session.add(user)
     db.session.flush()
+    if account_type == "admin":
+        log_action("CREATE", "InitialAdmin", user.id, new={"username": username})
+        db.session.commit()
+        flash("Your shop administrator account is ready. Please sign in to continue.", "success")
+        return redirect(url_for("auth.index", login="1"))
     if account_type == "customer":
         customer = Customer(user_id=user.id, customer_code=next_code("CUS", Customer, "id"),
                             phone=phone, address=form_values["address"],

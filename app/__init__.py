@@ -2,7 +2,7 @@
 import os
 from sqlalchemy import inspect, text
 
-from flask import Flask, render_template
+from flask import Flask, render_template, request
 from flask_login import LoginManager, current_user
 from flask_sqlalchemy import SQLAlchemy
 from flask_socketio import SocketIO
@@ -12,6 +12,25 @@ from sqlalchemy import event
 from sqlalchemy.engine import Engine
 
 from config import Config, ProductionConfig
+
+
+class TailoringFlask(Flask):
+    def handle_exception(self, error):
+        traceback = error.__traceback__
+        while traceback:
+            frame = traceback.tb_frame
+            if (
+                isinstance(error, ConnectionError)
+                and frame.f_globals.get("__name__") == "engineio.async_drivers._websocket_wsgi"
+                and frame.f_code.co_name == "__call__"
+                and request.path.startswith("/socket.io/")
+                and request.environ.get("HTTP_UPGRADE", "").lower() == "websocket"
+                and "werkzeug.socket" in request.environ
+            ):
+                raise error.with_traceback(error.__traceback__)
+            traceback = traceback.tb_next
+        return super().handle_exception(error)
+
 
 db = SQLAlchemy()
 login_manager = LoginManager()
@@ -31,7 +50,7 @@ def create_app(config_class=None):
     if config_class is None:
         config_class = (ProductionConfig if os.environ.get("APP_ENV", "").strip().lower() == "production"
                         else Config)
-    app = Flask(__name__)
+    app = TailoringFlask(__name__)
     app.config.from_object(config_class)
     app.config["STATIC_ASSET_VERSION"] = str(
         os.stat(os.path.join(app.static_folder, "css", "style.css")).st_mtime_ns

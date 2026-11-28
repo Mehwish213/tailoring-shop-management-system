@@ -6,7 +6,7 @@ import unittest
 from flask import g
 
 from app import create_app, db
-from app.models import Style, StyleCategory
+from app.models import Role, Style, StyleCategory, User
 from config import TestConfig
 from seed import seed
 
@@ -173,6 +173,44 @@ class PageTests(unittest.TestCase):
         self.assertEqual(home_with_errors.status_code, 200)
         self.assertIn(b"Full name must have at least 3 characters.", home_with_errors.data)
         self.assertIn(b'value="A"', home_with_errors.data)
+
+    def test_initial_admin_setup_is_one_time_and_available_from_home(self):
+        admin_role = Role.query.filter_by(name="admin").one()
+        seeded_admin = User.query.filter_by(role_id=admin_role.id, is_deleted=False).one()
+        client = self.app.test_client()
+        self.assertNotIn(b"Shop administrator (one-time setup)", client.get("/").data)
+
+        seeded_admin.is_deleted = True
+        db.session.commit()
+
+        home = client.get("/")
+        self.assertIn(b"Shop administrator (one-time setup)", home.data)
+
+        created = client.post("/register", data={
+            "account_type": "admin",
+            "full_name": "First Shop Owner",
+            "email": "owner@example.test",
+            "username": "firstowner",
+            "password": "securepass123",
+            "confirm_password": "securepass123",
+        }, follow_redirects=True)
+        self.assertIn(b"Your shop administrator account is ready. Please sign in to continue.", created.data)
+        self.assertIn(b"Sign in to your account", created.data)
+        created_user = User.query.filter_by(username="firstowner").one()
+        self.assertEqual(created_user.role_name, "admin")
+        self.assertTrue(created_user.is_active)
+
+        self.assertNotIn(b"Shop administrator (one-time setup)", client.get("/").data)
+        second = client.post("/register", data={
+            "account_type": "admin",
+            "full_name": "Second Shop Owner",
+            "email": "secondowner@example.test",
+            "username": "secondowner",
+            "password": "securepass456",
+            "confirm_password": "securepass456",
+        }, follow_redirects=True)
+        self.assertIn(b"initial admin account has already been created", second.data)
+        self.assertIsNone(User.query.filter_by(username="secondowner").first())
 
 if __name__ == "__main__":
     unittest.main()

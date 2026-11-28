@@ -3,6 +3,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from flask import Flask
 from app import create_app, db
 from app.realtime import connect_notifications
 from app.models import Notification, User
@@ -53,6 +54,15 @@ class RealtimeNotificationTests(unittest.TestCase):
                 self.assertEqual(args[0], "notification:new")
                 self.assertEqual(args[1]["title"], "Live update")
                 self.assertEqual(kwargs["to"], "user:%s" % user.id)
+
+    def test_unrelated_connection_errors_use_normal_flask_handler(self):
+        error = ConnectionError("unrelated connection failure")
+        with self.app.test_request_context(
+            "/socket.io/",
+            environ_overrides={"HTTP_UPGRADE": "websocket", "werkzeug.socket": object()},
+        ), patch.object(Flask, "handle_exception", return_value="handled") as parent_handler:
+            self.assertEqual(self.app.handle_exception(error), "handled")
+        parent_handler.assert_called_once_with(error)
 
 
 if __name__ == "__main__":

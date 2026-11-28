@@ -6,6 +6,7 @@ import unittest
 from flask import g
 
 from app import create_app, db
+from app.models import Style, StyleCategory
 from config import TestConfig
 from seed import seed
 
@@ -60,6 +61,29 @@ class PageTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"gallery-card", response.data)
         self.assertIn(b"gallery-image", response.data)
+
+    def test_seeded_style_images_load_and_child_inspiration_is_extra(self):
+        client = self.app.test_client()
+        client.post("/login", data={"username": "cust1", "password": "cust123"})
+        styles = Style.query.order_by(Style.code).all()
+        self.assertEqual(len(styles), 14)
+        for style in styles:
+            self.assertTrue(style.image_path, style.code)
+            image = client.get("/static/" + style.image_path)
+            self.assertEqual(image.status_code, 200, style.code)
+            self.assertEqual(image.mimetype, "image/png", style.code)
+            image.close()
+
+        children = StyleCategory.query.filter(StyleCategory.name.like("%Child%")).one()
+        all_gallery = client.get("/my/gallery").get_data(as_text=True)
+        children_gallery = client.get("/my/gallery?category=%d" % children.id).get_data(as_text=True)
+        self.assertIn("children-embroidered-suit-inspiration.png", all_gallery)
+        self.assertIn("children-embroidered-suit-inspiration.png", children_gallery)
+
+        admin = self.app.test_client()
+        admin.post("/login", data={"username": "admin", "password": "admin123"})
+        admin_gallery = admin.get("/admin/styles").get_data(as_text=True)
+        self.assertIn("sty-0014-patiala-shalwar.png", admin_gallery)
 
     def test_role_sidebar_profile_and_theme_control(self):
         for username, password, profile_path in (

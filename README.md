@@ -69,11 +69,12 @@ records are visible. Do not run `python seed.py --reset` on a database with real
 ## 5. Run the tests
 
 ```bash
-python -m unittest tests.test_flow tests.test_pages -v
+python -m unittest tests.test_flow tests.test_pages tests.test_realtime -v
 ```
 They use a temporary in-memory database and cover the core workflows, including
 registration approval, access control, measurement and order requests, notifications,
-soft delete, audit logs, foreign keys, and every existing portal page.
+real-time socket connections, soft delete, audit logs, foreign keys, and every existing
+portal page.
 
 ## 6. Project structure
 
@@ -141,10 +142,10 @@ $env:SECRET_KEY = (python -c "import secrets; print(secrets.token_hex(32))")
 # Configure your production WSGI server to serve run:app.
 ```
 
-The gallery provides three original local SVG concept illustrations for men's, women's, and
-children's clothing. They are project sample artwork, not third-party photographs; see
-`app/static/images/designs/ATTRIBUTION.txt`. Uploaded design images fall back to the matching
-local illustration when the uploaded image cannot be loaded.
+The demo gallery includes local sample images for the 14 seeded styles under
+`app/static/images/styles/`, plus an extra children's outfit inspiration image. The three
+original SVG illustrations under `app/static/images/designs/` remain as fallbacks for missing
+or broken uploaded design images; see `app/static/images/designs/ATTRIBUTION.txt`.
 
 ## 10. Limitations
 
@@ -152,5 +153,3 @@ Payments, chat, SMS/WhatsApp, QR codes and inventory are not included. The struc
 (separate models/routes/utils) lets you add them later. Uploaded images are served from
 `static/uploads` with random file names (not guessable, but not login-protected).
 If an order form has an error you must re-select the fabric pictures.
-The gallery uses original vector sample art rather than photography. Payments, chat,
-SMS/WhatsApp, QR codes and inventory are not included.

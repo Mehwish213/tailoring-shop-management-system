@@ -501,10 +501,13 @@ def request_measurement_deletion(measurement_id):
 def gallery():
     categories = StyleCategory.query.order_by(StyleCategory.id).all()
     selected = request.args.get("category", type=int)
+    children_category_id = next((category.id for category in categories
+                                 if "child" in category.name.lower()), None)
     query = Style.query.filter_by(is_deleted=False)
     if selected:
         query = query.filter_by(category_id=selected)
     return render_template("customer/gallery.html", categories=categories, selected=selected,
+                           children_category_id=children_category_id,
                            pager=paginate(query.order_by(Style.id.desc())))
 
 

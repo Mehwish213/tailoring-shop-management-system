@@ -104,7 +104,9 @@ def seed():
         templates[cat_name] = t
     db.session.flush()
     for i, (name, cat, desc) in enumerate(STYLES, 1):
-        db.session.add(Style(code="STY-%04d" % i, name=name, category_id=cat, description=desc))
+        image_name = name.lower().replace(" ", "-")
+        db.session.add(Style(code="STY-%04d" % i, name=name, category_id=cat, description=desc,
+                             image_path="images/styles/sty-%04d-%s.png" % (i, image_name)))
 
     add_user("admin", "admin123", "Shop Owner", "admin")
     designation = Designation.query.filter_by(name="Master Tailor").one()

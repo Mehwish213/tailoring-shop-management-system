@@ -21,6 +21,16 @@
       <div class="card-footer bg-white border-0"><a class="btn btn-sm btn-outline-primary w-100" href="{{ url_for('customer.request_style', style_id=s.id) }}">Request this style</a></div>
     </div></div>
   {% endfor %}
+  {% if pager.page == 1 and (not selected or selected == children_category_id) %}
+    <div class="col-6 col-md-4 col-xl-3"><div class="card gallery-card border-0 shadow-sm h-100">
+      <img src="{{ url_for('static', filename='images/styles/children-embroidered-suit-inspiration.png') }}"
+           class="card-img-top gallery-image" style="height:180px;object-fit:cover"
+           alt="Children's embroidered suit inspiration" loading="lazy">
+      <div class="card-body"><div class="small text-muted">Children's Designs · Inspiration</div>
+        <div class="fw-semibold">Embroidered children's suit</div>
+        <div class="small">An additional outfit reference for young customers.</div></div>
+    </div></div>
+  {% endif %}
 </div>
 {{ render_pager(pager) }}
 {% else %}{{ empty('No designs in this category yet.', 'bi-images') }}{% endif %}

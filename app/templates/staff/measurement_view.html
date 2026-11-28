@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Measurement v{{ m.version_no }}{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm"><div class="card-body">
+  <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+    <div><h2 class="h5 mb-1">{{ m.customer.full_name }} – version {{ m.version_no }} {% if m.is_deleted %}<span class="badge text-bg-danger">Deleted (preserved for order history)</span>{% elif m.is_current %}<span class="badge text-bg-success">Current</span>{% else %}<span class="badge text-bg-secondary">Old version</span>{% endif %}</h2>
+      <div class="text-muted small">{{ m.template.name }} · {{ m.unit.name }} · measured {{ m.measured_on|d }} by {{ m.taken_by.full_name if m.taken_by else 'system' }}
+        · {{ 'Verified customer request' if m.source == 'CUSTOMER_REQUEST' else 'Taken in shop' }}</div></div>
+    <button class="btn btn-outline-secondary no-print" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+  </div>
+  <div class="table-responsive"><table class="table table-sm" style="max-width:480px">
+    {% for v in m.values %}<tr><td>{{ v.field.label }}</td><td class="fw-semibold">{{ v.value }} {{ m.unit.name }}</td></tr>{% endfor %}
+  </table></div>
+  {% if m.notes %}<p><strong>Notes:</strong> {{ m.notes }}</p>{% endif %}
+  <a class="btn btn-light no-print" href="{{ url_for('customer.measurements') if current_user.role_name == 'customer' else url_for('customers.detail', customer_id=m.customer_id) }}">Back</a>
+</div></div>
+{% endblock %}

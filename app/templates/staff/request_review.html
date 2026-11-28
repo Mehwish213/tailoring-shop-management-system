@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import field_inputs with context %}
+{% block title %}Review measurement request{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm"><div class="card-body">
+  <h2 class="h6">{{ req.customer.full_name }} · {{ req.customer.customer_code }} · {{ req.customer.phone }} · submitted {{ req.created_at|dt }} · unit {{ req.unit.name }}</h2>
+  {% if req.customer_note %}<p class="text-muted">Customer note: {{ req.customer_note }}</p>{% endif %}
+  {% if pending %}
+    {% if req.request_type == 'DELETE' %}
+      <div class="alert alert-warning">The customer requests deletion of measurement version {{ req.base_measurement.version_no if req.base_measurement else '?' }}. Check that no active order uses this version before approval.</div>
+    {% else %}
+    <div class="row g-3 mb-3">
+      <div class="col-md-6"><h3 class="h6">Existing approved measurements</h3>
+        {% if req.base_measurement %}
+          <div class="small text-muted mb-2">Version {{ req.base_measurement.version_no }} · {{ req.base_measurement.measured_on|d }} · {{ req.base_measurement.unit.name }}</div>
+          {% for field in template.fields %}<div>{{ field.label }}: {{ previous.get(field.id, '-') }} {{ req.base_measurement.unit.name }}</div>{% endfor %}
+        {% else %}<div class="text-muted">No existing approved version.</div>{% endif %}
+      </div>
+      <div class="col-md-6"><h3 class="h6">Customer submitted values</h3>
+        {% for field in template.fields %}
+          {% set old_value = previous.get(field.id) %}
+          {% set new_value = values.get(field.id) %}
+          <div class="{{ 'text-primary fw-semibold' if old_value != new_value else '' }}">{{ field.label }}: {{ new_value if new_value is not none else '-' }} {{ req.unit.name }}{% if old_value != new_value %} <span class="badge text-bg-warning">Changed</span>{% endif %}</div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    {% if req.request_type != 'DELETE' %}<div class="alert alert-warning">Contact the customer if anything is unclear. You may correct values before approving. Approving creates a <strong>new version</strong>; old versions are kept.</div>{% endif %}
+    {% if req.request_type != 'DELETE' %}<form method="post" novalidate>{{ csrf_input() }}
+      {{ field_inputs(template.fields, values) }}
+      <div class="mt-3"><label class="form-label">Notes for the measurement record</label><textarea class="form-control" name="notes" rows="2">{{ req.customer_note or '' }}</textarea></div>
+      <div class="mt-3"><label class="form-label">Review note (required when rejecting)</label><input class="form-control" name="review_note"></div>
+      <div class="mt-4 d-flex gap-2">
+        <button class="btn btn-success" type="submit" name="action" value="approve">Verify &amp; approve</button>
+        <button class="btn btn-outline-danger" type="submit" name="action" value="reject">Reject</button>
+        <a class="btn btn-light" href="{{ url_for('measurements.requests_list') }}">Back</a></div>
+    </form>{% else %}
+    <form method="post">{{ csrf_input() }}
+      <div class="mb-3"><label class="form-label">Review note (required when rejecting)</label><input class="form-control" name="review_note"></div>
+      <div class="d-flex gap-2"><button class="btn btn-success" type="submit" name="action" value="approve">Approve deletion</button><button class="btn btn-outline-danger" type="submit" name="action" value="reject">Reject</button><a class="btn btn-light" href="{{ url_for('measurements.requests_list') }}">Back</a></div>
+    </form>
+    {% endif %}
+  {% else %}
+    <table class="table table-sm" style="max-width:420px">{% for v in req.values %}<tr><td>{{ v.field.label }}</td><td>{{ v.value }} {{ req.unit.name }}</td></tr>{% endfor %}</table>
+    <p><span class="badge text-bg-{{ 'success' if req.request_state == 'APPROVED' else 'danger' }}">{{ req.request_state }}</span>
+      by {{ req.reviewer.full_name if req.reviewer else '-' }} on {{ req.reviewed_at|dt }}{% if req.review_note %} – {{ req.review_note }}{% endif %}</p>
+    {% if req.measurement_id %}<a class="btn btn-outline-primary" href="{{ url_for('measurements.view', measurement_id=req.measurement_id) }}">Open created version</a>{% endif %}
+    <a class="btn btn-light" href="{{ url_for('measurements.requests_list') }}">Back</a>
+  {% endif %}
+</div></div>
+{% endblock %}

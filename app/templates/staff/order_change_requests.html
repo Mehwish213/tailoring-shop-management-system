@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import empty, render_pager with context %}
+{% block title %}Order change requests{% endblock %}
+{% block content %}
+<ul class="nav nav-pills mb-3">
+  {% for key, label in [('ALL','All'),('APPROVED','Approved'),('REJECTED','Rejected'),('PENDING_REVIEW','Pending')] %}
+    <li class="nav-item"><a class="nav-link {{ 'active' if state == key }}" href="{{ url_for('orders.change_requests', state=key) }}">{{ label }}</a></li>
+  {% endfor %}
+</ul>
+<div class="card border-0 shadow-sm">
+  {% if pager.items %}
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Submitted</th><th>Order</th><th>Customer</th><th>Assigned reviewer</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for change in pager.items %}
+      <tr><td>{{ change.created_at|dt }}</td>
+        <td><a href="{{ url_for('orders.detail', order_id=change.order_id) }}">{{ change.order.order_no }}</a></td>
+        <td>{{ change.customer.full_name }}</td><td>{{ change.assignee.full_name if change.assignee else 'Unassigned' }}</td>
+        <td><span class="badge text-bg-{{ {'PENDING_REVIEW':'warning','APPROVED':'success','REJECTED':'danger'}[change.request_state] }}">{{ change.request_state.replace('_',' ').title() }}</span></td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('orders.review_change_request', request_id=change.id) }}">{{ 'Review' if change.request_state == 'PENDING_REVIEW' else 'View' }}</a></td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}{{ empty('No order change requests here.', 'bi-pencil-square') }}{% endif %}
+</div>
+{{ render_pager(pager) }}
+{% endblock %}

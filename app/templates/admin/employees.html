@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import empty, render_pager with context %}
+{% block title %}Employees{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
+  <form class="d-flex gap-2" method="get"><input class="form-control" name="q" value="{{ q }}" placeholder="Search name, phone, code">
+    <button class="btn btn-outline-primary"><i class="bi bi-search"></i></button></form>
+  <a class="btn btn-primary" href="{{ url_for('admin.new_employee') }}"><i class="bi bi-plus-lg"></i> Add employee</a>
+</div>
+<div class="card border-0 shadow-sm">
+  {% if pager.items %}
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Code</th><th>Name</th><th>Phone</th><th>Role</th><th>Account</th><th></th></tr></thead><tbody>
+    {% for e in pager.items %}
+      <tr><td>{{ e.employee_code }}</td><td>{{ e.full_name }}</td><td>{{ e.phone }}</td><td>{{ e.designation.name }}</td>
+        <td>{% if e.user.is_enabled %}<span class="badge text-bg-success">Active</span>{% elif e.user.created_by is none and e.user.updated_by is none %}<span class="badge text-bg-warning">Awaiting approval</span>{% else %}<span class="badge text-bg-secondary">Deactivated</span>{% endif %}</td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.employee_detail', employee_id=e.id) }}">Profile</a></td></tr>
+    {% endfor %}</tbody></table></div>
+  {% else %}{{ empty('No employees found.', 'bi-person-x') }}{% endif %}
+</div>
+{{ render_pager(pager) }}
+{% endblock %}

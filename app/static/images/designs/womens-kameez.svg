@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="title desc">
+  <title id="title">Women's kameez design study</title>
+  <desc id="desc">Original flat illustration of a flared kameez, embroidered neckline and dupatta.</desc>
+  <rect width="640" height="420" rx="24" fill="#faf2f4"/>
+  <circle cx="320" cy="210" r="155" fill="#f1dfe5"/>
+  <path d="m255 84-49 20-49 54 42 42 30-28-15 177h212l-15-177 30 28 42-42-49-54-49-20-34 45h-62z" fill="#8d365b" stroke="#652340" stroke-width="7" stroke-linejoin="round"/>
+  <path d="m286 83 34 46 34-46-17-20h-34z" fill="#fae8c9" stroke="#652340" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M320 130v125" stroke="#f3d795" stroke-width="6" stroke-linecap="round"/>
+  <path d="M302 142q18 17 36 0m-36 20q18 17 36 0m-36 20q18 17 36 0" fill="none" stroke="#f3d795" stroke-width="4" stroke-linecap="round"/>
+  <path d="M218 179q-31 60-10 168l34-5 24-164m150 1q36 62 17 164l-34-5-23-163" fill="none" stroke="#d9a1b6" stroke-width="13" stroke-linecap="round" opacity=".9"/>
+  <path d="M250 323q70 16 140 0" fill="none" stroke="#f3d795" stroke-width="4" stroke-dasharray="3 12"/>
+  <path d="M258 367h124" stroke="#d2a7b2" stroke-width="7" stroke-linecap="round"/>
+</svg>

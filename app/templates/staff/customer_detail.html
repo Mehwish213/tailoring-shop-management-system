@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import empty, order_table with context %}
+{% block title %}{{ customer.full_name }}{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm mb-4"><div class="card-body d-flex flex-wrap justify-content-between gap-3">
+  <div>
+    <h2 class="h5 mb-1">{{ customer.full_name }} <small class="text-muted">{{ customer.customer_code }}</small></h2>
+    <div><i class="bi bi-telephone"></i> {{ customer.phone }} · <i class="bi bi-geo-alt"></i> {{ customer.address or '-' }}</div>
+    <div class="mt-1"><span class="badge text-bg-secondary">{{ customer.category.name }}</span> Registered {{ customer.created_at|d }}</div>
+  </div>
+  <div class="d-flex flex-wrap gap-2 align-items-start">
+    <a class="btn btn-primary" href="{{ url_for('orders.new_order', customer_id=customer.id) }}"><i class="bi bi-bag-plus"></i> New order</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('measurements.new_measurement', customer_id=customer.id) }}"><i class="bi bi-rulers"></i> {{ 'Update' if customer.current_measurement else 'Take' }} measurements</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('measurements.new_reference', customer_id=customer.id) }}"><i class="bi bi-camera"></i> Reference suit</a>
+    {% if current_user.role_name == 'admin' %}
+      <form method="post" action="{{ url_for('customers.delete', customer_id=customer.id) }}" data-confirm="Delete this customer? The record is kept in audit history.">{{ csrf_input() }}<button class="btn btn-outline-danger">Delete</button></form>
+    {% endif %}
+  </div>
+</div></div>
+
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card border-0 shadow-sm h-100"><div class="card-header">Measurement history</div>
+    {% if versions %}<ul class="list-group list-group-flush">
+      {% for m in versions %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <div>Version {{ m.version_no }} {% if m.is_current %}<span class="badge text-bg-success">Current</span>{% endif %}
+            <div class="small text-muted">{{ m.measured_on|d }} · {{ m.unit.name }} · by {{ m.taken_by.full_name if m.taken_by else 'system' }}{% if m.source == 'CUSTOMER_REQUEST' %} · customer request{% endif %}</div></div>
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('measurements.view', measurement_id=m.id) }}">View</a></li>
+      {% endfor %}</ul>
+    {% else %}{{ empty('No measurements yet.', 'bi-rulers') }}{% endif %}</div></div>
+  <div class="col-lg-6"><div class="card border-0 shadow-sm h-100"><div class="card-header">Reference suits</div>
+    {% if suits %}<ul class="list-group list-group-flush">
+      {% for s in suits %}<li class="list-group-item d-flex justify-content-between align-items-center">
+        <div>{{ s.title }}<div class="small text-muted">{{ s.garment_type.name }} · {{ s.images|length }} picture(s)</div></div>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('measurements.view_reference', suit_id=s.id) }}">View</a></li>{% endfor %}</ul>
+    {% else %}{{ empty('No reference suits.', 'bi-camera') }}{% endif %}</div></div>
+  <div class="col-12"><div class="card border-0 shadow-sm"><div class="card-header">Orders</div>
+    {% if orders %}{{ order_table(orders, 'orders.detail', show_customer=False) }}{% else %}{{ empty('No orders yet.', 'bi-bag') }}{% endif %}</div></div>
+  {% if customer.style_requests %}
+  <div class="col-12"><div class="card border-0 shadow-sm"><div class="card-header">Designs requested by the customer</div>
+    <ul class="list-group list-group-flush">{% for r in customer.style_requests|reverse %}<li class="list-group-item">{{ r.style.code }} – {{ r.style.name }} <span class="text-muted small">({{ r.created_at|d }})</span>{% if r.note %} · {{ r.note }}{% endif %}</li>{% endfor %}</ul></div></div>
+  {% endif %}
+  {% if current_user.role_name == 'admin' %}
+  <div class="col-12"><div class="card border-0 shadow-sm"><div class="card-header d-flex justify-content-between">Audit history <a class="small" href="{{ url_for('audit.logs', entity='Customer') }}">All customer logs</a></div>
+    {% if logs %}<ul class="list-group list-group-flush">{% for l in logs %}
+      <li class="list-group-item small"><span class="badge text-bg-primary">{{ l.action }}</span> by {{ l.user.full_name if l.user else 'System' }} ({{ l.user_role }}) on {{ l.created_at|dt }}
+        {% for f, o, n in l.changes %}<div class="text-muted">{{ f }}: {{ o }} → {{ n }}</div>{% endfor %}</li>{% endfor %}</ul>
+    {% else %}{{ empty('No audit entries.') }}{% endif %}</div></div>
+  {% endif %}
+</div>
+{% endblock %}

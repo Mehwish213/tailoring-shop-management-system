@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Admin profile{% endblock %}
+{% block content %}
+<div class="page-header"><h2>Edit profile</h2><p class="text-muted mb-0">Update your administrator account.</p></div>
+<div class="card shadow-sm" style="max-width:640px"><div class="card-body">
+<form method="post" novalidate>{{ csrf_input() }}
+  <div class="row g-3">
+    <div class="col-12"><label class="form-label">Full name *</label><input class="form-control" name="full_name" value="{{ form.get('full_name','') }}" required></div>
+    <div class="col-12"><label class="form-label">Email</label><input class="form-control" type="email" name="email" value="{{ form.get('email','') }}" autocomplete="email"></div>
+    <div class="col-12"><label class="form-label">Username</label><input class="form-control" value="{{ current_user.username }}" disabled></div>
+    <div class="col-12"><label class="form-label">New password</label><input class="form-control" type="password" name="password" minlength="8" autocomplete="new-password" placeholder="Leave empty to keep your current password"><div class="form-text">Minimum 8 characters.</div></div>
+  </div>
+  <div class="d-flex gap-2 mt-4"><button class="btn btn-primary">Save profile</button><a class="btn btn-light" href="{{ url_for('admin.dashboard') }}">Cancel</a></div>
+</form>
+</div></div>
+{% endblock %}

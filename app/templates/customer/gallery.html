@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import empty, render_pager with context %}
+{% block title %}Style gallery{% endblock %}
+{% block content %}
+<div class="mb-3 d-flex flex-wrap gap-2">
+  <a class="btn btn-sm {{ 'btn-primary' if not selected else 'btn-outline-primary' }}" href="{{ url_for('customer.gallery') }}">All</a>
+  {% for c in categories %}<a class="btn btn-sm {{ 'btn-primary' if selected == c.id else 'btn-outline-primary' }}" href="{{ url_for('customer.gallery', category=c.id) }}">{{ c.name }}</a>{% endfor %}
+</div>
+{% if pager.items %}
+<div class="small text-muted mb-2">{{ pager.total }} designs · page {{ pager.page }} of {{ pager.pages or 1 }}</div>
+<div class="row g-3">
+  {% for s in pager.items %}
+    <div class="col-6 col-md-4 col-xl-3"><div class="card gallery-card border-0 shadow-sm h-100">
+      {% set preview = 'images/designs/mens-kurta.svg' %}
+      {% if 'women' in s.category.name|lower %}{% set preview = 'images/designs/womens-kameez.svg' %}
+      {% elif 'child' in s.category.name|lower %}{% set preview = 'images/designs/children-waistcoat.svg' %}{% endif %}
+      <img src="{{ url_for('static', filename=s.image_path or preview) }}" class="card-img-top gallery-image"
+           style="height:180px;object-fit:cover" alt="{{ s.name }}" loading="lazy" data-image-fallback
+           {% if s.image_path %}data-image-fallback-src="{{ url_for('static', filename=preview) }}"{% endif %}>
+      <div class="card-body"><div class="small text-muted">{{ s.code }} · {{ s.category.name }}</div><div class="fw-semibold">{{ s.name }}</div><div class="small">{{ s.description }}</div></div>
+      <div class="card-footer bg-white border-0"><a class="btn btn-sm btn-outline-primary w-100" href="{{ url_for('customer.request_style', style_id=s.id) }}">Request this style</a></div>
+    </div></div>
+  {% endfor %}
+</div>
+{{ render_pager(pager) }}
+{% else %}{{ empty('No designs in this category yet.', 'bi-images') }}{% endif %}
+{% endblock %}

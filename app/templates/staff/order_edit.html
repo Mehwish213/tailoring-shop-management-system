@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Edit {{ order.order_no }}{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm" style="max-width:640px"><div class="card-body">
+<form method="post" novalidate>{{ csrf_input() }}
+  <div class="mb-3"><label class="form-label">Expected delivery *</label><input class="form-control" type="date" name="expected_delivery" value="{{ order.expected_delivery.isoformat() }}" required></div>
+  <div class="mb-3"><label class="form-label">Special instructions</label><textarea class="form-control" name="special_instructions" rows="3">{{ order.special_instructions or '' }}</textarea></div>
+  <button class="btn btn-primary">Save</button> <a class="btn btn-light" href="{{ url_for('orders.detail', order_id=order.id) }}">Cancel</a>
+</form></div></div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import field_inputs with context %}
+{% block title %}{{ 'Update measurement request' if base else 'Submit new measurements' }}{% endblock %}
+{% block content %}
+<div class="alert alert-info">{% if base %}Update request for approved version {{ base.version_no }}. Your saved version will remain unchanged until a tailor verifies this request.{% else %}Enter a fresh measurement set. Your approved measurements will not be copied. A tailor must verify these values before they become current.{% endif %}</div>
+<div class="card border-0 shadow-sm"><div class="card-body">
+<form method="post" novalidate>{{ csrf_input() }}
+  {% if base %}<input type="hidden" name="base_measurement_id" value="{{ base.id }}">{% endif %}
+  <div class="row g-3 mb-3"><div class="col-md-3"><label class="form-label">Unit *</label>
+    <select class="form-select" name="unit_id" required {{ 'disabled' if base }}><option value="">Select unit</option>{% for u in units %}<option value="{{ u.id }}" {{ 'selected' if form.get('unit_id')|string == u.id|string }}>{{ u.name }}</option>{% endfor %}</select>
+    {% if base %}<input type="hidden" name="unit_id" value="{{ base.unit_id }}"><div class="form-text">Updates retain the original unit.</div>{% endif %}
+  </div></div>
+  {{ field_inputs(template.fields, values) }}
+  <div class="mt-3"><label class="form-label">Note for the tailor</label><textarea class="form-control" name="customer_note" rows="2">{{ form.get('customer_note','') }}</textarea></div>
+  <div class="mt-4 d-flex gap-2"><button class="btn btn-primary">Submit for verification</button><a class="btn btn-light" href="{{ url_for('customer.measurements') }}">Cancel</a></div>
+</form></div></div>
+{% endblock %}

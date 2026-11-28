@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import stat_card, empty, order_table with context %}
+{% block title %}{{ emp.full_name }}{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm mb-4"><div class="card-body d-flex flex-wrap justify-content-between gap-3">
+  <div>
+    <h2 class="h5 mb-1">{{ emp.full_name }} <small class="text-muted">{{ emp.employee_code }}</small></h2>
+    <div><i class="bi bi-telephone"></i> {{ emp.phone }} · <i class="bi bi-geo-alt"></i> {{ emp.address or '-' }}</div>
+    <div class="mt-1">{{ emp.designation.name }} ·
+      {% if emp.user.is_enabled %}<span class="badge text-bg-success">Active</span>{% elif emp.user.created_by is none and emp.user.updated_by is none %}<span class="badge text-bg-warning">Awaiting approval</span>{% else %}<span class="badge text-bg-secondary">Deactivated</span>{% endif %}
+      · username <code>{{ emp.user.username }}</code></div>
+  </div>
+  <div class="d-flex gap-2 align-items-start">
+    <form method="post" action="{{ url_for('admin.toggle_employee', employee_id=emp.id) }}" data-confirm="{{ 'Deactivate this employee? They will not be able to log in.' if emp.user.is_enabled else 'Approve and activate this employee?' }}">{{ csrf_input() }}
+      <button class="btn {{ 'btn-outline-danger' if emp.user.is_enabled else 'btn-outline-success' }}">{{ 'Deactivate' if emp.user.is_enabled else ('Approve employee' if emp.user.created_by is none and emp.user.updated_by is none else 'Activate') }}</button></form>
+    <a class="btn btn-outline-secondary" href="{{ url_for('audit.logs', user_id=emp.user_id) }}">Activity log ({{ actions }})</a>
+  </div>
+</div></div>
+<h3 class="h6">Performance</h3>
+<div class="row g-3 mb-4">
+  {{ stat_card('Assigned orders', stats.total, 'bi-bag', 'dark') }}
+  {{ stat_card('Pending', stats.pending, 'bi-hourglass-split', 'secondary') }}
+  {{ stat_card('In progress', stats.progress, 'bi-scissors', 'warning') }}
+  {{ stat_card('Completed', stats.completed, 'bi-check-circle', 'success') }}
+</div>
+<div class="card border-0 shadow-sm"><div class="card-header">Assigned orders</div>
+  {% if orders %}{{ order_table(orders, 'orders.detail', show_employee=False) }}{% else %}{{ empty('No orders assigned yet.') }}{% endif %}</div>
+{% endblock %}

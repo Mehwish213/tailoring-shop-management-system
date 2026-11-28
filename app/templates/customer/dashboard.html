@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import status_badge, empty with context %}
+{% block title %}My dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><div class="page-header mb-0"><h2>Overview</h2></div><a class="btn btn-primary" href="{{ url_for('customer.new_order') }}"><i class="bi bi-plus-lg"></i> Create order</a></div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-4"><div class="card border-0 shadow-sm h-100"><div class="card-body">
+    <h2 class="h6 text-muted">My profile</h2>
+    <div class="h5 mb-1">{{ customer.full_name }}</div>
+    <div class="small">ID: {{ customer.customer_code }}<br><i class="bi bi-telephone"></i> {{ customer.phone }}<br><i class="bi bi-geo-alt"></i> {{ customer.address or '-' }}<br>Category: {{ customer.category.name }}</div>
+    <hr>
+    <div class="small">Measurements: {% if measurement %}version {{ measurement.version_no }} ({{ measurement.measured_on|d }}){% else %}not recorded yet{% endif %}</div>
+    <a class="btn btn-sm btn-outline-primary mt-2" href="{{ url_for('customer.measurements') }}">My measurements</a>
+    <a class="btn btn-sm btn-primary mt-2" href="{{ url_for('customer.profile') }}"><i class="bi bi-pencil-square"></i> Edit profile</a>
+    {% if pending %}<span class="badge text-bg-warning ms-1">{{ pending }} pending verification</span>{% endif %}
+  </div></div></div>
+  <div class="col-lg-8"><div class="card border-0 shadow-sm h-100"><div class="card-header">Current orders</div>
+    {% if current %}<ul class="list-group list-group-flush">
+      {% for o in current %}<li class="list-group-item">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+          <div><a class="fw-semibold" href="{{ url_for('customer.order_detail', order_id=o.id) }}">{{ o.order_no }}</a> {{ status_badge(o.order_status) }}
+            <div class="small text-muted">{% for i in o.items %}{{ i.garment_type.name }} ×{{ i.quantity }}{{ ', ' if not loop.last }}{% endfor %} · delivery {{ o.expected_delivery|d }}</div></div>
+          <div class="small text-end">{% if o.assigned_employee %}<i class="bi bi-person"></i> {{ o.assigned_employee.full_name }}<br><a href="tel:{{ o.assigned_employee.phone }}"><i class="bi bi-telephone"></i> {{ o.assigned_employee.phone }}</a>{% else %}<span class="text-muted">Tailor not assigned yet</span>{% endif %}</div>
+        </div></li>{% endfor %}</ul>
+    {% else %}{{ empty('You have no active orders.', 'bi-bag') }}{% endif %}</div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card border-0 shadow-sm"><div class="card-header">Recent notifications</div>
+    <ul class="list-group list-group-flush">
+      {% for n in notes %}<li class="list-group-item">
+        {% if n.link %}<a class="text-decoration-none" href="{{ url_for('auth.open_notification', notification_id=n.id) }}">{% endif %}
+        <div class="fw-semibold">{{ n.title }}</div><div class="small">{{ n.message }}</div>
+        {% if n.link %}</a>{% endif %}
+        <div class="small text-muted">{{ n.created_at|dt }}</div></li>
+      {% else %}<li class="list-group-item">{{ empty('No notifications yet.', 'bi-bell-slash') }}</li>{% endfor %}</ul></div></div>
+  <div class="col-lg-6"><div class="card border-0 shadow-sm"><div class="card-header d-flex justify-content-between">Previous orders <a class="small" href="{{ url_for('customer.orders') }}">All orders</a></div>
+    <ul class="list-group list-group-flush">
+      {% for o in previous %}<li class="list-group-item d-flex justify-content-between"><a href="{{ url_for('customer.order_detail', order_id=o.id) }}">{{ o.order_no }}</a>{{ status_badge(o.order_status) }}</li>
+      {% else %}<li class="list-group-item">{{ empty('No delivered orders yet.') }}</li>{% endfor %}</ul></div></div>
+</div>
+{% endblock %}

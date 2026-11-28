@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import empty, render_pager, status_badge with context %}
+{% block title %}My orders{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><div class="page-header mb-0"><h2>My orders</h2></div><a class="btn btn-primary" href="{{ url_for('customer.new_order') }}"><i class="bi bi-plus-lg"></i> Create order</a></div>
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% for key in filter_order %}
+  {% set label = {'ALL':'All','PENDING':'Pending','IN_PROGRESS':'In Progress','READY_FOR_PICKUP':'Ready for Pickup','DELIVERED':'Delivered','REJECTED_CANCELLED':'Rejected / Cancelled'}[key] %}
+  <a class="btn btn-sm {{ 'btn-primary' if status_filter == key else 'btn-outline-primary' }}" href="{{ url_for('customer.orders', status=key) }}">{{ label }} <span class="badge {{ 'text-bg-light text-primary' if status_filter == key else 'text-bg-secondary' }}">{{ counts[key] }}</span></a>
+  {% endfor %}
+</div>
+{% if pager.items %}
+<div class="row g-3">
+{% for order in pager.items %}
+<div class="col-md-6 col-xl-4"><div class="card border-0 shadow-sm h-100">
+  <div class="card-body">
+    <div class="d-flex justify-content-between"><div class="fw-semibold">{{ order.order_no }}</div>{{ status_badge(order.order_status) }}</div>
+    <div class="small text-muted mt-2">Created {{ order.order_date|d }} · Delivery {{ order.expected_delivery|d }}</div>
+    {% for item in order.items %}
+      <div class="mt-2"><strong>{{ item.garment_type.name }}</strong>{% if item.style %} · {{ item.style.name }}{% endif %}<br><span class="small">Measurement: {{ 'Version ' ~ item.measurement.version_no if item.measurement else 'Reference suit' }}</span></div>
+      {% set ns = namespace(path='') %}{% if item.reference_images %}{% set ns.path = item.reference_images[0].file_path %}{% elif item.reference_suit and item.reference_suit.images %}{% set ns.path = item.reference_suit.images[0].file_path %}{% endif %}
+      {% if ns.path %}<img src="{{ url_for('static', filename=ns.path) }}" class="thumb mt-2" style="width:96px;height:96px;object-fit:cover" alt="Original garment reference">{% endif %}
+    {% endfor %}
+    <div class="small mt-2">Tailor: {{ order.assigned_employee.full_name if order.assigned_employee else 'Not assigned' }}{% if order.assigned_employee %} · {{ order.assigned_employee.phone }}{% endif %}</div>
+    {% if order.proof_images %}<div class="small text-success mt-2"><i class="bi bi-check-circle"></i> Stitched garment photo available</div>{% endif %}
+  </div>
+  <div class="card-footer bg-white border-0"><a class="btn btn-outline-primary btn-sm w-100" href="{{ url_for('customer.order_detail', order_id=order.id) }}">View details</a></div>
+</div></div>
+{% endfor %}
+</div>
+{% else %}{{ empty('No orders found in this category.', 'bi-bag') }}{% endif %}
+{{ render_pager(pager) }}
+{% endblock %}

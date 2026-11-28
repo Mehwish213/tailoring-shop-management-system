@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit design' if style else 'Add design' }}{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm" style="max-width:700px"><div class="card-body">
+<form method="post" enctype="multipart/form-data" novalidate>{{ csrf_input() }}
+  <div class="mb-3"><label class="form-label">Design name *</label><input class="form-control" name="name" value="{{ form.get('name','') }}" required></div>
+  <div class="mb-3"><label class="form-label">Category *</label>
+    <select class="form-select" name="category_id" required><option value="">Select…</option>
+      {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if form.get('category_id')|string == c.id|string }}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div class="mb-3"><label class="form-label">Short description</label><input class="form-control" name="description" maxlength="250" value="{{ form.get('description','') or '' }}"></div>
+  <div class="mb-3"><label class="form-label">Image (PNG / JPG / WEBP, max 5 MB)</label><input class="form-control" type="file" name="image" accept="image/*">
+    {% if style and style.image_path %}<img class="thumb mt-2" width="90" height="90" src="{{ url_for('static', filename=style.image_path) }}" alt="">{% endif %}</div>
+  <button class="btn btn-primary">Save</button> <a class="btn btn-light" href="{{ url_for('admin.styles') }}">Cancel</a>
+</form></div></div>
+{% endblock %}

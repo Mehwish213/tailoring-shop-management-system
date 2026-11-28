@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import empty, render_pager with context %}
+{% block title %}Style requests{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% for s in states %}
+  <a class="btn btn-sm {{ 'btn-primary' if state == s else 'btn-outline-primary' }}" href="{{ url_for('admin.style_requests', state=s) }}">{{ 'All' if s == 'ALL' else s.replace('_',' ').title() }}</a>
+  {% endfor %}
+</div>
+<div class="card border-0 shadow-sm">
+  {% if pager.items %}
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Request</th><th>Customer</th><th>Style</th><th>Type</th><th>Status</th><th>Tailor</th><th></th></tr></thead><tbody>
+  {% for r in pager.items %}
+  <tr><td class="fw-semibold">{{ r.request_no or ('SR-' ~ r.id) }}</td><td>{{ r.customer.full_name }}</td><td>{{ r.style.name }}</td><td>{{ r.request_type.title() }}</td><td><span class="badge text-bg-secondary">{{ r.request_state.replace('_',' ').title() }}</span></td><td>{{ r.assigned_employee.full_name if r.assigned_employee else 'Not assigned' }}</td><td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.style_request_detail', request_id=r.id) }}">Review</a></td></tr>
+  {% endfor %}
+  </tbody></table></div>
+  {{ render_pager(pager) }}
+  {% else %}{{ empty('No style requests found in this category.', 'bi-inbox') }}{% endif %}
+</div>
+{% endblock %}

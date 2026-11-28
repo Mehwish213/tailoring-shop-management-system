@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Create new order{% endblock %}
+{% block content %}
+<div class="page-header"><h2>Create a new order</h2><p class="text-muted mb-0">Provide garment details and a clear reference image.</p></div>
+<form method="post" enctype="multipart/form-data" novalidate>{{ csrf_input() }}
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="card mb-3"><div class="card-header">Garment details</div><div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label">Garment type *</label><select class="form-select" name="garment_type_id" required><option value="">Select garment</option>{% for g in garments %}<option value="{{ g.id }}" {{ 'selected' if form.get('garment_type_id')|string == g.id|string }}>{{ g.name }}</option>{% endfor %}</select></div>
+          <div class="col-md-3"><label class="form-label">Quantity *</label><input class="form-control" type="number" name="quantity" min="1" max="50" value="{{ form.get('quantity','1') }}" required></div>
+          <div class="col-md-3"><label class="form-label">Expected delivery *</label><input class="form-control" type="date" name="expected_delivery" min="{{ today }}" value="{{ form.get('expected_delivery','') }}" required></div>
+          <div class="col-md-12"><label class="form-label">Selected style</label><select class="form-select" name="style_id"><option value="">No selected style</option>{% for s in styles %}<option value="{{ s.id }}" {{ 'selected' if form.get('style_id')|string == s.id|string }}>{{ s.code }} — {{ s.name }}</option>{% endfor %}</select></div>
+          <div class="col-12"><label class="form-label">Garment/reference image <span class="text-danger">*</span></label><input class="form-control" type="file" name="reference_image" id="referenceImage" accept="image/png,image/jpeg,image/gif,image/webp" required><div class="form-text">PNG, JPG, GIF or WEBP, up to 5 MB.</div><div id="referencePreview" class="mt-2"></div></div>
+        </div>
+      </div></div>
+      <div class="card mb-3"><div class="card-header">Fabric & instructions</div><div class="card-body"><div class="row g-3">
+        <div class="col-md-6"><label class="form-label">Fabric type</label><input class="form-control" name="fabric_type" value="{{ form.get('fabric_type','') }}" placeholder="Cotton, lawn, wool…"></div>
+        <div class="col-md-6"><label class="form-label">Fabric colour</label><input class="form-control" name="fabric_color" value="{{ form.get('fabric_color','') }}"></div>
+        <div class="col-md-6"><label class="form-label">Fabric quantity</label><input class="form-control" name="fabric_quantity" value="{{ form.get('fabric_quantity','') }}" placeholder="e.g. 4.5 metres"></div>
+        <div class="col-md-6"><label class="form-label">Fabric notes</label><input class="form-control" name="fabric_notes" value="{{ form.get('fabric_notes','') }}"></div>
+        <div class="col-12"><label class="form-label">Stitching instructions</label><textarea class="form-control" name="item_instructions" rows="3">{{ form.get('item_instructions','') }}</textarea></div>
+        <div class="col-12"><label class="form-label">Special order instructions</label><textarea class="form-control" name="special_instructions" rows="2">{{ form.get('special_instructions','') }}</textarea></div>
+      </div></div></div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card mb-3"><div class="card-header">Measurement method</div><div class="card-body">
+        <div class="form-check mb-3"><input class="form-check-input" type="radio" name="measurement_method" id="mMeasurements" value="MEASUREMENTS" {{ 'checked' if form.get('measurement_method','MEASUREMENTS') == 'MEASUREMENTS' }} {{ 'disabled' if not measurement }}><label class="form-check-label" for="mMeasurements"><strong>Approved measurements</strong>{% if measurement %}<span class="d-block small text-muted">Version {{ measurement.version_no }} · {{ measurement.template.name }}</span>{% else %}<span class="d-block small text-danger">No approved measurement available</span>{% endif %}</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="measurement_method" id="mSuit" value="REFERENCE_SUIT" {{ 'checked' if form.get('measurement_method') == 'REFERENCE_SUIT' }} {{ 'disabled' if not suits }}><label class="form-check-label" for="mSuit"><strong>Existing reference suit</strong>{% if not suits %}<span class="d-block small text-danger">No saved reference suit</span>{% endif %}</label></div>
+        <select class="form-select mt-3 d-none" id="suitSelect" name="reference_suit_id"><option value="">Select reference suit</option>{% for s in suits %}<option value="{{ s.id }}">{{ s.title }} — {{ s.garment_type.name }}</option>{% endfor %}</select>
+      </div></div>
+      <div class="d-grid gap-2"><button class="btn btn-primary">Submit order</button><a class="btn btn-light" href="{{ url_for('customer.orders') }}">Cancel</a></div>
+    </div>
+  </div>
+</form>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+ var radios=document.querySelectorAll("input[name='measurement_method']"),select=document.getElementById("suitSelect");
+ function toggle(){select.classList.toggle("d-none",!document.querySelector("input[name='measurement_method']:checked")||document.querySelector("input[name='measurement_method']:checked").value!="REFERENCE_SUIT");}
+ radios.forEach(function(r){r.addEventListener("change",toggle)});toggle();
+ var input=document.getElementById("referenceImage"),preview=document.getElementById("referencePreview");
+ input.addEventListener("change",function(){preview.innerHTML="";var f=input.files[0];if(!f)return;if(!/^image\/(png|jpeg|gif|webp)$/.test(f.type)||f.size>5*1024*1024){preview.innerHTML='<div class="text-danger small">Choose a PNG, JPG, GIF or WEBP image smaller than 5 MB.</div>';input.value="";return;}preview.innerHTML='<img src="'+URL.createObjectURL(f)+'" class="thumb" style="width:120px;height:120px" alt="Reference preview">';});
+});
+</script>
+{% endblock %}

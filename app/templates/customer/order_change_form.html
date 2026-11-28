@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Request order change{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm"><div class="card-body">
+  <h2 class="h5">Request a change · {{ order.order_no }}</h2>
+  <p class="text-muted">Your order will not be changed unless an employee reviews and approves this request. Current progress: {{ order.order_status.name }}.</p>
+  <form method="post" enctype="multipart/form-data">{{ csrf_input() }}
+    <div class="mb-3"><label class="form-label">Why is this change needed? *</label>
+      <textarea class="form-control" name="reason" rows="3" required>{{ form.get('reason', '') }}</textarea></div>
+    <fieldset class="mb-3"><legend class="fs-6">Select the details you want changed</legend>
+      {% for key, label in [('special_instructions','Special instructions'),('garment_type','Garment type'),('style','Style/design'),('reference_image','Original garment reference image'),('fabric_type','Fabric type'),('color','Fabric color'),('fabric_quantity','Fabric quantity'),('fabric_notes','Fabric notes')] %}
+        <div class="form-check"><input class="form-check-input" type="checkbox" name="change_fields" value="{{ key }}" id="field-{{ key }}" {{ 'checked' if key in selected_fields }}>
+          <label class="form-check-label" for="field-{{ key }}">{{ label }}</label></div>
+      {% endfor %}
+    </fieldset>
+    <div class="mb-3"><label class="form-label">New special instructions</label><textarea class="form-control" name="special_instructions" rows="2">{{ form.get('special_instructions', '') }}</textarea></div>
+    <div class="mb-3"><label class="form-label">Garment item</label><select class="form-select" name="item_id"><option value="">Select item</option>
+      {% for item in items %}<option value="{{ item.id }}" {{ 'selected' if form.get('item_id')|string == item.id|string }}>{{ item.garment_type.name }} · item #{{ loop.index }}</option>{% endfor %}
+    </select></div>
+    <div class="mb-3"><label class="form-label">Requested garment type</label><select class="form-select" name="garment_type_id"><option value="">Select garment</option>
+      {% for garment in garments %}<option value="{{ garment.id }}">{{ garment.name }}</option>{% endfor %}
+    </select></div>
+    <div class="mb-3"><label class="form-label">Requested style</label><select class="form-select" name="style_id"><option value="">No style / clear selection</option>
+      {% for style in styles %}<option value="{{ style.id }}">{{ style.name }} · {{ style.category.name }}</option>{% endfor %}
+    </select></div>
+    <div class="mb-3"><label class="form-label">Requested fabric type</label><input class="form-control" name="fabric_type" maxlength="60"></div>
+    <div class="mb-3"><label class="form-label">Requested fabric color</label><input class="form-control" name="color" maxlength="40"></div>
+    <div class="mb-3"><label class="form-label">Requested fabric quantity</label><input class="form-control" name="fabric_quantity" maxlength="40"></div>
+    <div class="mb-3"><label class="form-label">Requested fabric notes</label><input class="form-control" name="fabric_notes" maxlength="255"></div>
+    <div class="mb-3"><label class="form-label">Replacement reference image</label><input class="form-control" type="file" name="reference_image" accept="image/png,image/jpeg,image/gif,image/webp"><div class="form-text">The replacement remains unchanged until an employee approves it.</div></div>
+    <div class="d-flex gap-2"><button class="btn btn-primary">Submit for review</button><a class="btn btn-light" href="{{ url_for('customer.order_detail', order_id=order.id) }}">Cancel</a></div>
+  </form>
+</div></div>
+{% endblock %}

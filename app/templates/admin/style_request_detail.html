@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}{{ style_request.request_no }}{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm mb-3"><div class="card-header d-flex justify-content-between"><strong>{{ style_request.request_no }}</strong><span class="badge text-bg-secondary">{{ style_request.request_state.replace('_',' ').title() }}</span></div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6"><div class="text-muted small">Customer</div><strong>{{ style_request.customer.full_name }}</strong><div>{{ style_request.customer.phone }}</div></div>
+          <div class="col-md-6"><div class="text-muted small">Request date</div>{{ style_request.created_at|dt }}</div>
+          <div class="col-md-6"><div class="text-muted small">Request type</div>{{ 'New garment' if style_request.request_type == 'NEW' else 'Existing garment / order' }}</div>
+          <div class="col-md-6"><div class="text-muted small">Measurement version</div>{{ 'Version ' ~ style_request.measurement.version_no if style_request.measurement else 'Not selected' }}</div>
+          {% if style_request.existing_order %}<div class="col-md-12"><div class="text-muted small">Existing order</div>{{ style_request.existing_order.order_no }} — {{ style_request.existing_order.order_status.name }}</div>{% endif %}
+          <div class="col-md-12"><div class="text-muted small">Fabric</div>{{ style_request.fabric_type or '-' }} · {{ style_request.fabric_color or '-' }} · {{ style_request.fabric_quantity or '-' }} · {{ style_request.fabric_notes or '-' }}</div>
+          <div class="col-md-12"><div class="text-muted small">Instructions</div>{{ style_request.note or '-' }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="card border-0 shadow-sm mb-3"><div class="card-header">Selected style & original reference</div><div class="card-body row g-3">
+      <div class="col-md-6"><img src="{{ url_for('static', filename=style_request.style.image_path or 'images/designs/mens-kurta.svg') }}" class="img-fluid rounded" alt="{{ style_request.style.name }}"></div>
+      <div class="col-md-6">{% if style_request.reference_image_path %}<a href="{{ url_for('static', filename=style_request.reference_image_path) }}" target="_blank"><img src="{{ url_for('static', filename=style_request.reference_image_path) }}" class="img-fluid rounded" alt="Original garment reference"></a>{% else %}<div class="text-muted">No reference image</div>{% endif %}</div>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm mb-3"><div class="card-header">Review request</div><div class="card-body">
+      <form method="post">{{ csrf_input() }}
+        <textarea class="form-control mb-2" name="review_note" placeholder="Approval or rejection/revision note" rows="3"></textarea>
+        <div class="d-grid gap-2">
+          <button class="btn btn-secondary" name="action" value="review">Mark under review</button>
+          <button class="btn btn-success" name="action" value="approve">Approve request</button>
+          <button class="btn btn-danger" name="action" value="reject">Reject request</button>
+        </div>
+      </form>
+    </div></div>
+    <div class="card border-0 shadow-sm"><div class="card-header">Tailor assignment</div><div class="card-body">
+      <form method="post">{{ csrf_input() }}
+        <select class="form-select mb-2" name="employee_id" required><option value="">Select active tailor…</option>{% for e in employees %}<option value="{{ e.id }}" {{ 'selected' if style_request.assigned_employee_id == e.id }}>{{ e.full_name }} ({{ e.phone }})</option>{% endfor %}</select>
+        <button class="btn btn-primary w-100" name="action" value="assign">Assign / reassign tailor</button>
+      </form>
+      {% if style_request.assigned_employee %}<div class="small mt-3">Assigned to <strong>{{ style_request.assigned_employee.full_name }}</strong><br>{{ style_request.assigned_employee.phone }}<br>{{ style_request.assigned_at|dt }}</div>{% endif %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

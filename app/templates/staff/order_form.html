@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}New order – {{ customer.full_name }}{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" novalidate>{{ csrf_input() }}
+<input type="hidden" name="customer_id" value="{{ customer.id }}">
+<div class="card border-0 shadow-sm mb-3"><div class="card-header">1. Order details – {{ customer.full_name }} ({{ customer.customer_code }})</div><div class="card-body"><div class="row g-3">
+  <div class="col-md-4"><label class="form-label">Expected delivery *</label>
+    <input class="form-control" type="date" name="expected_delivery" min="{{ today }}" value="{{ form.get('expected_delivery','') }}" required></div>
+  {% if current_user.role_name == 'admin' %}
+  <div class="col-md-4"><label class="form-label">Assign to tailor</label>
+    <select class="form-select" name="employee_id"><option value="">Assign later</option>
+      {% for e in employees %}<option value="{{ e.id }}" {{ 'selected' if form.get('employee_id')|string == e.id|string }}>{{ e.full_name }} ({{ e.designation.name }})</option>{% endfor %}</select></div>
+  {% else %}<div class="col-md-4"><label class="form-label">Assigned to</label><input class="form-control" value="{{ current_user.full_name }} (you)" disabled></div>{% endif %}
+  <div class="col-12"><label class="form-label">Special instructions</label><textarea class="form-control" name="special_instructions" rows="2">{{ form.get('special_instructions','') }}</textarea></div>
+</div></div></div>
+
+<div class="card border-0 shadow-sm mb-3"><div class="card-header">2. Measurement method</div><div class="card-body">
+  <div class="form-check"><input class="form-check-input" type="radio" name="measurement_method" id="mm1" value="MEASUREMENTS"
+      {{ 'checked' if form.get('measurement_method','MEASUREMENTS') == 'MEASUREMENTS' }} {{ 'disabled' if not current_measurement }}>
+    <label class="form-check-label" for="mm1"><strong>Type A – Customized measurements</strong>
+      {% if current_measurement %} (uses saved version {{ current_measurement.version_no }}, {{ current_measurement.measured_on|d }})
+      {% else %}<span class="text-danger"> – none saved. <a href="{{ url_for('measurements.new_measurement', customer_id=customer.id) }}">Take measurements</a></span>{% endif %}</label></div>
+  <div class="form-check mt-2"><input class="form-check-input" type="radio" name="measurement_method" id="mm2" value="REFERENCE_SUIT"
+      {{ 'checked' if form.get('measurement_method') == 'REFERENCE_SUIT' or not current_measurement }} {{ 'disabled' if not suits }}>
+    <label class="form-check-label" for="mm2"><strong>Type B – Reference suit</strong>
+      {% if not suits %}<span class="text-danger"> – none saved. <a href="{{ url_for('measurements.new_reference', customer_id=customer.id) }}">Add reference suit</a></span>{% endif %}</label></div>
+  <div id="suitBox" class="mt-2 d-none" style="max-width:420px"><select class="form-select" name="reference_suit_id">
+    {% for s in suits %}<option value="{{ s.id }}">{{ s.title }} ({{ s.garment_type.name }})</option>{% endfor %}</select></div>
+</div></div>
+
+<div class="card border-0 shadow-sm mb-3"><div class="card-header d-flex justify-content-between align-items-center">3. Garments &amp; fabric
+  <button type="button" class="btn btn-sm btn-outline-primary" id="addItem"><i class="bi bi-plus-lg"></i> Add garment</button></div>
+  <div class="card-body"><div id="items" class="d-grid gap-3"></div></div></div>
+
+<button class="btn btn-primary btn-lg">Create order</button>
+<a class="btn btn-light btn-lg" href="{{ url_for('customers.detail', customer_id=customer.id) }}">Cancel</a>
+</form>
+
+<template id="itemTemplate">
+  <div class="item-row border rounded p-3">
+    <input type="hidden" name="idx" value="__IDX__">
+    <div class="d-flex justify-content-between mb-2"><strong>Garment <span class="row-number"></span></strong>
+      <button type="button" class="btn btn-sm btn-outline-danger remove-item"><i class="bi bi-trash"></i></button></div>
+    <div class="row g-2">
+      <div class="col-md-4"><label class="form-label small mb-1">Garment type *</label>
+        <select class="form-select" name="garment___IDX__" required><option value="">Select…</option>
+          {% for g in garments %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}</select></div>
+      <div class="col-6 col-md-2"><label class="form-label small mb-1">Quantity *</label><input class="form-control" type="number" min="1" max="50" value="1" name="qty___IDX__"></div>
+      <div class="col-md-6"><label class="form-label small mb-1">Design (optional)</label>
+        <select class="form-select" name="style___IDX__"><option value="">No design selected</option>
+          {% for s in styles %}<option value="{{ s.id }}">{{ s.code }} – {{ s.name }}</option>{% endfor %}</select></div>
+      <div class="col-md-4"><label class="form-label small mb-1">Fabric type</label><input class="form-control" name="fabric_type___IDX__" placeholder="Cotton, wool…"></div>
+      <div class="col-md-4"><label class="form-label small mb-1">Fabric colour</label><input class="form-control" name="color___IDX__"></div>
+      <div class="col-md-4"><label class="form-label small mb-1">Fabric quantity</label><input class="form-control" name="fabric_qty___IDX__" placeholder="e.g. 4.5 m"></div>
+      <div class="col-md-6"><label class="form-label small mb-1">Fabric notes</label><input class="form-control" name="fabric_notes___IDX__"></div>
+      <div class="col-md-6"><label class="form-label small mb-1">Garment instructions</label><input class="form-control" name="item_note___IDX__"></div>
+      <div class="col-12"><label class="form-label small mb-1">Garment/reference image <span class="text-danger">*</span></label>
+        <input class="form-control reference-image-input" type="file" name="reference_image___IDX__" accept="image/png,image/jpeg,image/gif,image/webp" required>
+        <div class="reference-preview mt-2"></div></div>
+      <div class="col-12"><label class="form-label small mb-1">Fabric pictures</label><input class="form-control" type="file" name="images___IDX__" accept="image/*" multiple></div>
+    </div>
+  </div>
+</template>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/order_form.js') }}"></script>{% endblock %}

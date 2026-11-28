@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="title desc">
+  <title id="title">Children's waistcoat outfit study</title>
+  <desc id="desc">Original flat illustration of a child's waistcoat over a kurta with shalwar.</desc>
+  <rect width="640" height="420" rx="24" fill="#f2f6fa"/>
+  <circle cx="320" cy="210" r="155" fill="#dfeaf1"/>
+  <path d="M270 96 222 113l-42 45 38 44 31-23v119h142V179l31 23 38-44-42-45-48-17-50 47z" fill="#f4ead6" stroke="#887a64" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M270 96 320 143l-17 73 17 22 17-22-17-73 50-47 35 22-29 153H264l-29-153z" fill="#32729a" stroke="#20516f" stroke-width="7" stroke-linejoin="round"/>
+  <path d="m320 143-17 73 17 22 17-22z" fill="#f4ead6" stroke="#20516f" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="334" cy="178" r="4" fill="#f4d28c"/><circle cx="334" cy="199" r="4" fill="#f4d28c"/>
+  <path d="M258 297v62l-16 19h58l20-81m33 0 20 81h58l-16-19v-62" fill="#d9bb8c" stroke="#887a64" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M245 360h42m75 0h42" stroke="#f8f2e7" stroke-width="5" stroke-linecap="round"/>
+  <path d="M232 154h25m126 0h25" stroke="#d0a663" stroke-width="5" stroke-linecap="round"/>
+</svg>

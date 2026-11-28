@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import empty with context %}
+{% block title %}My measurements{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <span class="text-muted">Your approved measurements are verified by our tailors.</span>
+  <a class="btn btn-primary" href="{{ url_for('customer.request_measurement') }}"><i class="bi bi-plus-lg"></i> Submit New Measurements</a>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card border-0 shadow-sm"><div class="card-header">Measurement history</div>
+    {% if versions %}<ul class="list-group list-group-flush">
+      {% for m in versions %}<li class="list-group-item d-flex justify-content-between align-items-center">
+        <div>Version {{ m.version_no }} {% if m.is_current %}<span class="badge text-bg-success">Current</span>{% endif %}
+          <div class="small text-muted">{{ m.measured_on|d }} · {{ m.unit.name }} · Verified by {{ m.taken_by.full_name if m.taken_by else 'Staff' }}</div></div>
+        <div class="d-flex gap-1">
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('measurements.view', measurement_id=m.id) }}">View</a>
+          <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('customer.request_measurement', measurement_id=m.id) }}">Update</a>
+          <form method="post" action="{{ url_for('customer.request_measurement_deletion', measurement_id=m.id) }}" data-confirm="Request deletion of version {{ m.version_no }}? It will remain until reviewed.">{{ csrf_input() }}<button class="btn btn-sm btn-outline-danger">Delete request</button></form>
+        </div></li>{% endfor %}</ul>
+    {% else %}{{ empty('No measurements saved yet. Visit the shop or submit a request.', 'bi-rulers') }}{% endif %}</div></div>
+  <div class="col-lg-6"><div class="card border-0 shadow-sm"><div class="card-header">My requests</div>
+    {% if reqs %}<ul class="list-group list-group-flush">
+      {% for r in reqs %}<li class="list-group-item">
+        <div class="fw-semibold">{{ r.request_type|title }} measurement request</div>
+        <span class="badge text-bg-{{ {'PENDING_VERIFICATION':'warning','APPROVED':'success','REJECTED':'danger'}[r.request_state] }}">{{ r.request_state.replace('_',' ').title() }}</span>
+        <span class="small text-muted ms-1">{{ r.created_at|dt }}</span>
+        {% if r.base_measurement %}<span class="small text-muted"> · version {{ r.base_measurement.version_no }}</span>{% endif %}
+        {% if r.reviewer %}<div class="small text-muted">Reviewed by {{ r.reviewer.full_name }} · {{ r.reviewed_at|dt }}</div>{% endif %}
+        {% if r.values %}<div class="small mt-1">{% for value in r.values %}{{ value.field.label }}: {{ value.value }} {{ r.unit.name }}{{ ', ' if not loop.last }}{% endfor %}</div>{% endif %}
+        {% if r.review_note %}<div class="small mt-1">Tailor note: {{ r.review_note }}</div>{% endif %}</li>{% endfor %}</ul>
+    {% else %}{{ empty('No requests yet.') }}{% endif %}</div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import empty, render_pager with context %}
+{% block title %}Style gallery{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
+  <form method="get" class="d-flex gap-2"><select class="form-select" name="category" onchange="this.form.submit()">
+    <option value="">All categories</option>{% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if selected == c.id }}>{{ c.name }}</option>{% endfor %}</select></form>
+  <a class="btn btn-primary" href="{{ url_for('admin.new_style') }}"><i class="bi bi-plus-lg"></i> Add design</a>
+</div>
+<div class="card border-0 shadow-sm">
+  {% if pager.items %}
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Image</th><th>Design ID</th><th>Name</th><th>Category</th><th>Description</th><th></th></tr></thead><tbody>
+    {% for s in pager.items %}
+      <tr><td>{% if s.image_path %}<img class="thumb" width="56" height="56" src="{{ url_for('static', filename=s.image_path) }}" alt="">{% else %}<i class="bi bi-image fs-3 text-muted"></i>{% endif %}</td>
+        <td>{{ s.code }}</td><td>{{ s.name }}</td><td>{{ s.category.name }}</td><td class="small">{{ s.description }}</td>
+        <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.edit_style', style_id=s.id) }}">Edit</a>
+          <form class="d-inline" method="post" action="{{ url_for('admin.delete_style', style_id=s.id) }}" data-confirm="Remove this design from the gallery?">{{ csrf_input() }}<button class="btn btn-sm btn-outline-danger">Remove</button></form></td></tr>
+    {% endfor %}</tbody></table></div>
+  {% else %}{{ empty('No designs yet.', 'bi-images') }}{% endif %}
+</div>
+{{ render_pager(pager) }}
+{% endblock %}

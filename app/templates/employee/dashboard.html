@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import stat_card, empty, order_table with context %}
+{% block title %}My dashboard{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  {{ stat_card('My assigned orders', stats.total, 'bi-bag', 'dark') }}
+  {{ stat_card('Pending', stats.pending, 'bi-hourglass-split', 'secondary') }}
+  {{ stat_card('In progress', stats.progress, 'bi-scissors', 'warning') }}
+  {{ stat_card('Completed (ready)', stats.completed, 'bi-check-circle', 'success') }}
+  {{ stat_card('Delivered', stats.delivered, 'bi-truck', 'dark') }}
+</div>
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <a class="btn btn-primary" href="{{ url_for('customers.new_customer') }}"><i class="bi bi-person-plus"></i> Register customer</a>
+  <a class="btn btn-outline-primary" href="{{ url_for('orders.new_order') }}"><i class="bi bi-bag-plus"></i> New order</a>
+  <a class="btn btn-outline-warning" href="{{ url_for('measurements.requests_list') }}"><i class="bi bi-rulers"></i> Measurement requests <span class="badge text-bg-warning">{{ pending_requests }}</span></a>
+  <a class="btn btn-outline-info" href="{{ url_for('orders.change_requests') }}"><i class="bi bi-pencil-square"></i> Order change requests <span class="badge text-bg-info">{{ pending_change_requests }}</span></a>
+</div>
+<div class="row g-3">
+  <div class="col-xl-8"><div class="card border-0 shadow-sm"><div class="card-header d-flex justify-content-between">My assigned orders <a class="small" href="{{ url_for('orders.list_orders') }}">View all</a></div>
+    {% if recent_orders %}{{ order_table(recent_orders, 'orders.detail', show_employee=False) }}{% else %}{{ empty('No orders assigned to you yet.') }}{% endif %}</div></div>
+  <div class="col-xl-4"><div class="card border-0 shadow-sm"><div class="card-header">My recent activities</div>
+    <ul class="list-group list-group-flush">
+      {% for a in activities %}<li class="list-group-item small"><span class="badge text-bg-primary">{{ a.action }}</span> {{ a.entity_type }} #{{ a.record_id }}<div class="text-muted">{{ a.created_at|dt }}</div></li>
+      {% else %}<li class="list-group-item">{{ empty('No activity yet.') }}</li>{% endfor %}
+    </ul></div></div>
+</div>
+{% endblock %}

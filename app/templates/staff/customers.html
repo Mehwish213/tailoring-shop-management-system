@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import empty, render_pager with context %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
+  <form class="d-flex gap-2" method="get"><input class="form-control" name="q" value="{{ q }}" placeholder="Name, phone or customer ID">
+    <button class="btn btn-outline-primary"><i class="bi bi-search"></i></button></form>
+  <a class="btn btn-primary" href="{{ url_for('customers.new_customer') }}"><i class="bi bi-person-plus"></i> Register customer</a>
+</div>
+<div class="card border-0 shadow-sm">
+{% if pager.items %}
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Category</th><th>Registered</th><th></th></tr></thead><tbody>
+    {% for c in pager.items %}
+      <tr><td>{{ c.customer_code }}</td><td>{{ c.full_name }}</td><td>{{ c.phone }}</td><td>{{ c.category.name }}</td><td>{{ c.created_at|d }}</td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('customers.detail', customer_id=c.id) }}">Profile</a></td></tr>
+    {% endfor %}</tbody></table></div>
+{% else %}{{ empty('No customers found.', 'bi-people') }}{% endif %}
+</div>
+{{ render_pager(pager) }}
+{% endblock %}

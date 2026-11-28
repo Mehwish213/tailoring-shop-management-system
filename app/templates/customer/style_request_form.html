@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Request {{ style.name }}{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="needs-validation">{{ csrf_input() }}
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-header">1. Request type</div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <input class="btn-check" type="radio" name="request_type" id="newGarment" value="NEW" {{ 'checked' if form.get('request_type','NEW') == 'NEW' }}>
+        <label class="btn btn-outline-primary w-100 h-100 text-start p-3" for="newGarment"><strong>New garment</strong><br><span class="small">I want this style stitched as a new garment.</span></label>
+      </div>
+      <div class="col-md-6">
+        <input class="btn-check" type="radio" name="request_type" id="existingGarment" value="EXISTING" {{ 'checked' if form.get('request_type') == 'EXISTING' }}>
+        <label class="btn btn-outline-primary w-100 h-100 text-start p-3" for="existingGarment"><strong>Existing garment / order</strong><br><span class="small">Apply this style to an existing garment or order.</span></label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-header">2. Garment details</div>
+  <div class="card-body">
+    <div id="newFields" class="row g-3">
+      <div class="col-md-6"><label class="form-label">Garment/reference image <span class="text-danger">*</span></label>
+        <input class="form-control" type="file" name="reference_image" id="referenceImage" accept="image/png,image/jpeg,image/gif,image/webp">
+        <div id="referencePreview" class="mt-2"></div></div>
+      <div class="col-md-6"><label class="form-label">Garment type *</label>
+        <select class="form-select" name="garment_type_id"><option value="">Select…</option>{% for g in garments %}<option value="{{ g.id }}" {{ 'selected' if form.get('garment_type_id')|string == g.id|string }}>{{ g.name }}</option>{% endfor %}</select></div>
+    </div>
+    <div id="existingFields" class="d-none">
+      <label class="form-label">Existing order *</label>
+      <select class="form-select" name="existing_order_id" id="existingOrder">
+        <option value="">Select an eligible order…</option>
+        {% for o in eligible_orders %}<option value="{{ o.id }}" {{ 'selected' if form.get('existing_order_id')|string == o.id|string }}>{{ o.order_no }} — {{ o.order_status.name }} — {{ o.expected_delivery|d }}</option>{% endfor %}
+      </select>
+      {% if not eligible_orders %}<div class="alert alert-info mt-2 mb-0">No eligible existing orders are available. Create a new garment request instead.</div>{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-header">3. Measurements & fabric</div>
+  <div class="card-body row g-3">
+    <div class="col-md-6"><label class="form-label">Measurement version *</label>
+      {% if measurements %}<select class="form-select" name="measurement_id"><option value="">Select…</option>{% for m in measurements %}<option value="{{ m.id }}" {{ 'selected' if form.get('measurement_id')|string == m.id|string }}>Version {{ m.version_no }} — {{ m.template.name }}</option>{% endfor %}</select>{% else %}<div class="alert alert-warning mb-0">No approved measurement version is available. Submit measurements for approval before requesting a new garment.</div>{% endif %}</div>
+    <div class="col-md-6"><label class="form-label">Fabric type</label><input class="form-control" name="fabric_type" value="{{ form.get('fabric_type','') }}"></div>
+    <div class="col-md-4"><label class="form-label">Fabric colour</label><input class="form-control" name="fabric_color" value="{{ form.get('fabric_color','') }}"></div>
+    <div class="col-md-4"><label class="form-label">Fabric quantity</label><input class="form-control" name="fabric_quantity" value="{{ form.get('fabric_quantity','') }}"></div>
+    <div class="col-md-4"><label class="form-label">Fabric notes</label><input class="form-control" name="fabric_notes" value="{{ form.get('fabric_notes','') }}"></div>
+    <div class="col-12"><label class="form-label">Stitching instructions</label><textarea class="form-control" name="note" maxlength="250">{{ form.get('note','') }}</textarea></div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-3"><div class="card-header">4. Request summary</div><div class="card-body">
+  <dl class="row mb-0"><dt class="col-sm-3">Selected style</dt><dd class="col-sm-9">{{ style.code }} — {{ style.name }}</dd>
+  <dt class="col-sm-3">Reference</dt><dd class="col-sm-9" id="summaryReference">Complete the garment details above</dd></dl>
+</div></div>
+<button class="btn btn-primary">Submit style request</button>
+<a class="btn btn-light" href="{{ url_for('customer.gallery') }}">Cancel</a>
+</form>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var newRadio=document.getElementById("newGarment"), existingRadio=document.getElementById("existingGarment");
+  var newFields=document.getElementById("newFields"), existingFields=document.getElementById("existingFields");
+  function toggle(){var existing=existingRadio.checked;newFields.classList.toggle("d-none",existing);existingFields.classList.toggle("d-none",!existing);}
+  newRadio.addEventListener("change",toggle); existingRadio.addEventListener("change",toggle); toggle();
+  var input=document.getElementById("referenceImage"), preview=document.getElementById("referencePreview");
+  input.addEventListener("change",function(){preview.innerHTML="";var f=input.files[0];if(!f)return;if(!/^image\/(png|jpeg|gif|webp)$/.test(f.type)||f.size>5*1024*1024){preview.innerHTML='<div class="text-danger small">Choose a PNG, JPG, GIF or WEBP image smaller than 5 MB.</div>';input.value="";return;}var url=URL.createObjectURL(f);preview.innerHTML='<img src="'+url+'" class="thumb" style="width:120px;height:120px;object-fit:cover" alt="Reference preview"><button type="button" class="btn btn-sm btn-outline-danger ms-2" id="removeReference">Remove / replace</button>';document.getElementById("removeReference").addEventListener("click",function(){input.value="";preview.innerHTML="";});});
+});
+</script>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import field_inputs with context %}
+{% block title %}Measurements – {{ customer.full_name }}{% endblock %}
+{% block content %}
+<div class="alert alert-info">Saving creates a <strong>new version</strong>{% if current %} (current is version {{ current.version_no }}){% endif %}. Old versions are never overwritten.</div>
+<div class="card border-0 shadow-sm"><div class="card-body">
+<h2 class="h6 mb-3">{{ template.name }} · {{ customer.full_name }} ({{ customer.customer_code }})</h2>
+<form method="post" novalidate>{{ csrf_input() }}
+  <div class="row g-3 mb-3"><div class="col-md-3"><label class="form-label">Unit *</label>
+    <select class="form-select" name="unit_id" required>{% for u in units %}<option value="{{ u.id }}" {{ 'selected' if u.id == unit_id }}>{{ u.name }}</option>{% endfor %}</select></div></div>
+  {{ field_inputs(template.fields, values) }}
+  <div class="mt-3"><label class="form-label">Additional notes</label><textarea class="form-control" name="notes" rows="2">{{ notes }}</textarea></div>
+  <div class="mt-4 d-flex gap-2"><button class="btn btn-primary">Save new version</button>
+    <a class="btn btn-light" href="{{ url_for('customers.detail', customer_id=customer.id) }}">Cancel</a></div>
+</form></div></div>
+{% endblock %}

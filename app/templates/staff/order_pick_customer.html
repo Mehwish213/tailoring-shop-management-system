@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import empty, render_pager with context %}
+{% block title %}New order – choose customer{% endblock %}
+{% block content %}
+<p class="text-muted">Step 1: choose the customer. New customer? <a href="{{ url_for('customers.new_customer') }}">Register them first</a>.</p>
+<form class="d-flex gap-2 mb-3" method="get"><input class="form-control" name="q" value="{{ q }}" placeholder="Name, phone or customer ID">
+  <button class="btn btn-outline-primary"><i class="bi bi-search"></i></button></form>
+<div class="card border-0 shadow-sm">
+{% if pager.items %}
+<div class="table-responsive"><table class="table table-hover align-middle mb-0"><tbody>
+  {% for c in pager.items %}
+    <tr><td>{{ c.customer_code }}</td><td>{{ c.full_name }}</td><td>{{ c.phone }}</td><td>{{ c.category.name }}</td>
+      <td class="text-end"><a class="btn btn-sm btn-primary" href="{{ url_for('orders.new_order', customer_id=c.id) }}">Select</a></td></tr>
+  {% endfor %}</tbody></table></div>
+{% else %}{{ empty('No customers found.', 'bi-people') }}{% endif %}
+</div>
+{{ render_pager(pager) }}
+{% endblock %}

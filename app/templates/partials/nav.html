@@ -1,0 +1,47 @@
+{% set ep = request.endpoint or '' %}
+{% macro item(endpoint, icon, label, match=None) %}
+  <a class="nav-link-x {{ 'active' if ep.startswith(match or endpoint) }}" href="{{ url_for(endpoint) }}"><i class="bi {{ icon }}"></i> {{ label }}</a>
+{% endmacro %}
+<div class="sidebar-inner">
+  <div class="brand"><i class="bi bi-scissors"></i> Digital Tailoring</div>
+  <nav class="sidebar-links" aria-label="Main navigation">
+  {% if current_user.role_name == 'admin' %}
+    <div class="nav-title">Admin</div>
+    {{ item('admin.dashboard', 'bi-speedometer2', 'Dashboard') }}
+    {{ item('customers.list_customers', 'bi-people', 'Customers', 'customers.') }}
+    {{ item('admin.employees', 'bi-person-badge', 'Employees', 'admin.employee') }}
+    {{ item('orders.list_orders', 'bi-bag-check', 'Orders', 'orders.') }}
+    {{ item('orders.change_requests', 'bi-pencil-square', 'Order change requests', 'orders.change_requests') }}
+    {{ item('measurements.requests_list', 'bi-rulers', 'Measurement requests', 'measurements.') }}
+    {{ item('admin.styles', 'bi-images', 'Style gallery', 'admin.style') }}
+    {{ item('admin.style_requests', 'bi-send-check', 'Style requests', 'admin.style_request') }}
+    {{ item('audit.logs', 'bi-journal-text', 'Audit logs', 'audit.') }}
+  {% elif current_user.role_name == 'employee' %}
+    <div class="nav-title">Tailor</div>
+    {{ item('employee.dashboard', 'bi-speedometer2', 'Dashboard') }}
+    {{ item('customers.list_customers', 'bi-people', 'Customers', 'customers.') }}
+    {{ item('orders.list_orders', 'bi-bag-check', 'Orders', 'orders.') }}
+    {{ item('orders.change_requests', 'bi-pencil-square', 'Order change requests', 'orders.change_requests') }}
+    {{ item('measurements.requests_list', 'bi-rulers', 'Measurement requests', 'measurements.') }}
+  {% else %}
+    <div class="nav-title">My account</div>
+    {{ item('customer.dashboard', 'bi-house', 'Dashboard') }}
+    {{ item('customer.orders', 'bi-bag-check', 'My orders') }}
+    {{ item('customer.measurements', 'bi-rulers', 'My measurements', 'customer.measurement') }}
+    {{ item('customer.gallery', 'bi-images', 'Style gallery', 'customer.gallery') }}
+  {% endif %}
+  <a class="nav-link-x {{ 'active' if ep.startswith('auth.notif') }}" href="{{ url_for('auth.notifications') }}">
+    <i class="bi bi-bell"></i> Notifications
+    <span class="badge rounded-pill bg-danger ms-auto" data-notification-count{% if not unread_count %} hidden{% endif %}>{{ unread_count }}</span>
+  </a>
+  </nav>
+  {% set profile_endpoint = {'admin':'admin.profile','employee':'employee.profile','customer':'customer.profile'}[current_user.role_name] %}
+  {% set name_parts = current_user.full_name.split() %}
+  <a class="sidebar-profile {{ 'active' if ep.startswith(profile_endpoint) }}" href="{{ url_for(profile_endpoint) }}"
+     aria-label="Open {{ current_user.full_name }}'s profile">
+    <span class="profile-avatar" aria-hidden="true">{{ name_parts[:2]|map('first')|join|upper }}</span>
+    <span class="profile-copy"><span class="profile-name">{{ current_user.full_name }}</span>
+      <span class="profile-role">{{ current_user.role_name|title }} · My profile</span></span>
+    <i class="bi bi-chevron-right profile-chevron" aria-hidden="true"></i>
+  </a>
+</div>

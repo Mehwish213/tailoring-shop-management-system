@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Review order change{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm"><div class="card-body">
+  <h2 class="h5">Order {{ order.order_no }} · {{ change.customer.full_name }}</h2>
+  <div class="mb-3">Submitted {{ change.created_at|dt }} · current status <span class="badge text-bg-info">{{ order.order_status.name }}</span></div>
+  <p><strong>Customer reason:</strong> {{ change.reason }}</p>
+  <div class="table-responsive"><table class="table table-bordered align-middle">
+    <thead><tr><th>Field</th><th>Previous</th><th>Requested</th></tr></thead><tbody>
+    {% for key, value in change.requested.items() if key not in ['item_id','garment_type_id','style_id'] %}
+      {% if key in ['special_instructions','garment_type','style','fabric_type','color','fabric_quantity','fabric_notes'] %}
+      <tr><th>{{ key.replace('_',' ')|title }}</th><td>{{ change.previous.get(key) or '—' }}</td><td class="fw-semibold text-primary">{{ value or '—' }}</td></tr>
+      {% endif %}
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% if pending %}
+    <div class="alert alert-warning">Review the order's actual stitching progress before deciding. Approval applies only the requested fields.</div>
+    <form method="post">{{ csrf_input() }}
+      <div class="mb-3"><label class="form-label">Employee response / rejection reason</label><textarea class="form-control" name="review_note" rows="2"></textarea></div>
+      <div class="d-flex gap-2"><button class="btn btn-success" name="action" value="approve">Approve and apply</button><button class="btn btn-outline-danger" name="action" value="reject">Reject</button><a class="btn btn-light" href="{{ url_for('orders.change_requests') }}">Back</a></div>
+    </form>
+  {% else %}
+    <div><span class="badge text-bg-{{ 'success' if change.request_state == 'APPROVED' else 'danger' }}">{{ change.request_state }}</span>
+      · reviewed by {{ change.reviewer.full_name if change.reviewer else '—' }} on {{ change.reviewed_at|dt }}</div>
+    {% if change.review_note %}<p class="mt-2"><strong>Response:</strong> {{ change.review_note }}</p>{% endif %}
+    <a class="btn btn-light mt-3" href="{{ url_for('orders.change_requests') }}">Back</a>
+  {% endif %}
+</div></div>
+{% endblock %}

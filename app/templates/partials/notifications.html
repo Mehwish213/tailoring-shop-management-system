@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import empty, render_pager with context %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <span class="text-muted">Latest updates about your work and orders.</span>
+  {% if unread_count %}<form method="post" action="{{ url_for('auth.mark_read') }}">{{ csrf_input() }}<button class="btn btn-sm btn-outline-secondary">Mark all as read</button></form>{% endif %}
+</div>
+<div class="card shadow-sm border-0"><div class="list-group list-group-flush" data-notification-list>
+  {% for n in pager.items %}
+    <div class="list-group-item d-flex gap-3 {{ 'bg-body-tertiary' if n.is_read else '' }}">
+      <i class="bi {{ 'bi-bell' if n.is_read else 'bi-bell-fill text-primary' }} fs-5"></i>
+      <div class="flex-grow-1">
+        <div class="fw-semibold">{{ n.title }}</div>
+        <div>{{ n.message }}</div>
+        <div class="small text-muted">{{ n.created_at|dt }}{% if n.link %} · <a href="{{ url_for('auth.open_notification', notification_id=n.id) }}">Open</a>{% endif %}</div>
+      </div>
+    </div>
+  {% else %}{{ empty('No notifications yet.', 'bi-bell-slash') }}{% endfor %}
+</div></div>
+{{ render_pager(pager) }}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Reference suit – {{ customer.full_name }}{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm" style="max-width:760px"><div class="card-body">
+<p class="text-muted">Record an already-stitched garment that fits the customer perfectly, so measurements are not needed next time.</p>
+<form method="post" enctype="multipart/form-data" novalidate>{{ csrf_input() }}
+  <div class="row g-3">
+    <div class="col-md-8"><label class="form-label">Title *</label><input class="form-control" name="title" value="{{ form.get('title','') }}" placeholder="e.g. Navy blue coat" required></div>
+    <div class="col-md-4"><label class="form-label">Suit category *</label>
+      <select class="form-select" name="garment_type_id" required><option value="">Select…</option>
+        {% for g in garments %}<option value="{{ g.id }}" {{ 'selected' if form.get('garment_type_id')|string == g.id|string }}>{{ g.name }}</option>{% endfor %}</select></div>
+    <div class="col-12"><label class="form-label">Details</label><textarea class="form-control" name="description" rows="2">{{ form.get('description','') }}</textarea></div>
+    <div class="col-12"><label class="form-label">Special fitting notes</label><textarea class="form-control" name="fitting_notes" rows="2">{{ form.get('fitting_notes','') }}</textarea></div>
+    <div class="col-12"><label class="form-label">Pictures * (several allowed, max 5 MB each)</label><input class="form-control" type="file" name="images" accept="image/*" multiple required></div>
+  </div>
+  <div class="mt-4 d-flex gap-2"><button class="btn btn-primary">Save reference suit</button>
+    <a class="btn btn-light" href="{{ url_for('customers.detail', customer_id=customer.id) }}">Cancel</a></div>
+</form></div></div>
+{% endblock %}

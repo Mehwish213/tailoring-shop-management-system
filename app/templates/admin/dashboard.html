@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import stat_card, status_badge, empty, order_table with context %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  {{ stat_card('Customers', stats.customers, 'bi-people', 'primary') }}
+  {{ stat_card('Employees', stats.employees, 'bi-person-badge', 'info') }}
+  {{ stat_card('Total orders', stats.orders, 'bi-bag', 'dark') }}
+  {{ stat_card('Pending', stats.pending, 'bi-hourglass-split', 'secondary') }}
+  {{ stat_card('In progress', stats.progress, 'bi-scissors', 'warning') }}
+  {{ stat_card('Completed (ready)', stats.completed, 'bi-check-circle', 'success') }}
+  {{ stat_card('Delivered', stats.delivered, 'bi-truck', 'dark') }}
+</div>
+<p class="text-muted small mt-n2">Pending = Pending + Assigned · In progress = In Progress + Quality Check · Completed = Ready for Pickup.</p>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-6"><div class="card border-0 shadow-sm h-100"><div class="card-header">Order status overview</div><div class="card-body">
+    {% for s, n in overview %}
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <div style="width:130px">{{ status_badge(s) }}</div>
+        <div class="bar flex-grow-1"><span style="width:{{ (n / total_orders * 100)|round }}%"></span></div>
+        <div style="width:30px" class="text-end">{{ n }}</div>
+      </div>
+    {% endfor %}
+  </div></div></div>
+  <div class="col-lg-6"><div class="card border-0 shadow-sm h-100"><div class="card-header">Orders per month (last 6)</div><div class="card-body">
+    <div class="d-flex align-items-end gap-2" style="height:160px">
+      {% for label, n in monthly %}
+        <div class="month-col d-flex flex-column justify-content-end h-100">
+          <div class="small fw-semibold">{{ n }}</div>
+          <div class="col-bar" style="height:{{ (n / max_month * 100)|round }}%"></div>
+          <div class="small text-muted mt-1">{{ label }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-8"><div class="card border-0 shadow-sm">
+    <div class="card-header d-flex justify-content-between">Recent orders <a href="{{ url_for('orders.list_orders') }}" class="small">View all</a></div>
+    {% if recent_orders %}{{ order_table(recent_orders, 'orders.detail') }}{% else %}{{ empty('No orders yet.') }}{% endif %}
+  </div></div>
+  <div class="col-xl-4">
+    <div class="card border-0 shadow-sm mb-3"><div class="card-header">Recently registered customers</div>
+      <ul class="list-group list-group-flush">
+        {% for c in recent_customers %}
+          <li class="list-group-item d-flex justify-content-between"><a href="{{ url_for('customers.detail', customer_id=c.id) }}">{{ c.full_name }}</a><span class="text-muted small">{{ c.created_at|d }}</span></li>
+        {% else %}<li class="list-group-item">{{ empty('No customers yet.') }}</li>{% endfor %}
+      </ul></div>
+    <div class="card border-0 shadow-sm"><div class="card-header">Employee activity (logged actions)</div>
+      <ul class="list-group list-group-flush">
+        {% for e, n in activity %}
+          <li class="list-group-item d-flex justify-content-between"><a href="{{ url_for('admin.employee_detail', employee_id=e.id) }}">{{ e.full_name }}</a>
+            <a href="{{ url_for('audit.logs', user_id=e.user_id) }}"><span class="badge text-bg-primary">{{ n }} actions</span></a></li>
+        {% else %}<li class="list-group-item">{{ empty('No employees yet.') }}</li>{% endfor %}
+      </ul></div>
+  </div>
+</div>
+{% endblock %}

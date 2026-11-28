@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="title desc">
+  <title id="title">Men's kurta design study</title>
+  <desc id="desc">Original flat illustration of a collared long kurta with straight trousers.</desc>
+  <rect width="640" height="420" rx="24" fill="#f3f5f2"/>
+  <circle cx="320" cy="210" r="155" fill="#e2e8df"/>
+  <path d="M253 82 206 103 154 151l43 49 29-25-3 167h194l-3-167 29 25 43-49-52-48-47-21-35 42h-64z" fill="#244f46" stroke="#173c35" stroke-width="7" stroke-linejoin="round"/>
+  <path d="m285 82 35 42 35-42-21-21h-28z" fill="#f6f1e7" stroke="#173c35" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M320 125v118m0-91h24" fill="none" stroke="#e9c98b" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="320" cy="155" r="4" fill="#e9c98b"/><circle cx="320" cy="180" r="4" fill="#e9c98b"/>
+  <path d="M242 341v45h54l15-45m17 0 15 45h54v-45" fill="#d4b37a" stroke="#876d46" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M266 368h19m67 0h19" stroke="#f7edda" stroke-width="5" stroke-linecap="round"/>
+  <path d="M245 279h45m105 0h-45" stroke="#d4b37a" stroke-width="5" stroke-linecap="round"/>
+</svg>

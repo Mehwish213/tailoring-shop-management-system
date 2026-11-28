@@ -1,0 +1,154 @@
+"""Smoke test: every page opens without an error for the roles allowed to see it.
+Run:  python -m unittest tests.test_pages -v
+"""
+import unittest
+
+from flask import g
+
+from app import create_app, db
+from config import TestConfig
+from seed import seed
+
+ADMIN = ["/admin/dashboard", "/admin/profile", "/admin/employees", "/admin/employees/new", "/admin/employees/1",
+         "/admin/styles", "/admin/styles/new", "/admin/styles/1/edit",
+         "/admin/audit/", "/admin/audit/?action=CREATE&entity=Order", "/customers/", "/customers/?q=ali",
+         "/customers/new", "/customers/1", "/orders/", "/orders/?status=Pending",
+         "/orders/new", "/orders/new?customer_id=1", "/orders/1", "/orders/1/edit", "/orders/3",
+         "/orders/change-requests", "/measurements/requests", "/measurements/requests?state=ALL", "/measurements/new/1",
+         "/measurements/1", "/measurements/reference/new/1", "/measurements/reference/1", "/notifications"]
+STAFF = ["/employee/dashboard", "/employee/profile", "/customers/", "/customers/1", "/customers/new", "/orders/", "/orders/new",
+         "/orders/new?customer_id=2", "/orders/1", "/measurements/requests", "/measurements/new/2",
+         "/orders/change-requests", "/measurements/reference/new/2", "/notifications"]
+CUSTOMER = ["/my/dashboard", "/my/profile", "/my/orders", "/my/orders/1", "/my/measurements", "/my/measurements/request",
+            "/my/orders/1/change-request", "/my/gallery", "/my/gallery?category=2", "/measurements/1",
+            "/measurements/reference/1", "/notifications"]
+
+
+class PageTests(unittest.TestCase):
+    def setUp(self):
+        self.app = create_app(TestConfig)
+        self.ctx = self.app.app_context()
+        self.ctx.push()
+        self.app.teardown_request(lambda exc: g.pop("_login_user", None))
+        db.create_all()
+        seed()
+
+    def tearDown(self):
+        db.session.remove()
+        db.drop_all()
+        self.ctx.pop()
+
+    def check(self, user, password, urls):
+        client = self.app.test_client()
+        client.post("/login", data={"username": user, "password": password})
+        for url in urls:
+            self.assertEqual(client.get(url).status_code, 200, "%s as %s" % (url, user))
+
+    def test_admin_pages(self):
+        self.check("admin", "admin123", ADMIN)
+
+    def test_employee_pages(self):
+        self.check("tailor1", "tailor123", STAFF)
+
+    def test_customer_pages(self):
+        self.check("cust1", "cust123", CUSTOMER)
+
+    def test_customer_gallery_uses_motion_specific_cards(self):
+        client = self.app.test_client()
+        client.post("/login", data={"username": "cust1", "password": "cust123"})
+        response = client.get("/my/gallery")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"gallery-card", response.data)
+        self.assertIn(b"gallery-image", response.data)
+
+    def test_role_sidebar_profile_and_theme_control(self):
+        for username, password, profile_path in (
+            ("admin", "admin123", "/admin/profile"),
+            ("tailor1", "tailor123", "/employee/profile"),
+            ("cust1", "cust123", "/my/profile"),
+        ):
+            client = self.app.test_client()
+            client.post("/login", data={"username": username, "password": password})
+            response = client.get("/")
+            self.assertEqual(response.status_code, 302)
+            dashboard = client.get(response.location)
+            self.assertEqual(dashboard.status_code, 200)
+            html = dashboard.get_data(as_text=True)
+            self.assertIn('data-theme-toggle', html)
+            self.assertIn('href="%s"' % profile_path, html)
+            self.assertIn('data-theme-icon', html)
+
+    def test_public_home_sections_and_login_modal(self):
+        client = self.app.test_client()
+        response = client.get("/")
+        self.assertEqual(response.status_code, 200)
+        html = response.get_data(as_text=True)
+        for section in ("id=\"home\"", "id=\"services\"", "id=\"about\"", "id=\"contact\""):
+            self.assertIn(section, html)
+        for anchor in ('href="#services"', 'href="#about"', 'href="#contact"'):
+            self.assertIn(anchor, html)
+        self.assertIn('data-bs-target="#loginModal"', html)
+        self.assertIn('action="/login"', html)
+        self.assertIn("tel:03166166666", html)
+        image = client.get("/static/images/tailoring-workshop.svg")
+        self.assertEqual(image.status_code, 200)
+        self.assertIn(b"<svg", image.data)
+        image.close()
+
+        login = client.post("/login", data={
+            "username": "admin",
+            "password": "admin123",
+            "remember": "on",
+        }, follow_redirects=True)
+        self.assertEqual(login.status_code, 200)
+        self.assertIn(b"Total orders", login.data)
+
+    def test_login_route_and_logout_return_to_public_home(self):
+        client = self.app.test_client()
+        login_page = client.get("/login")
+        self.assertEqual(login_page.status_code, 302)
+        self.assertIn("/?login=1", login_page.location)
+        home_with_login = client.get(login_page.location)
+        self.assertEqual(home_with_login.status_code, 200)
+        self.assertIn(b"Sign in to your account", home_with_login.data)
+        self.assertIn(b"bootstrap.Modal.getOrCreateInstance(modal).show()", home_with_login.data)
+
+        client.post("/login", data={"username": "admin", "password": "admin123"})
+        logout = client.post("/logout")
+        self.assertEqual(logout.status_code, 302)
+        self.assertTrue(logout.location.endswith("/"))
+        logged_out_home = client.get(logout.location)
+        self.assertEqual(logged_out_home.status_code, 200)
+        self.assertIn(b"You have been logged out.", logged_out_home.data)
+        self.assertIn(b'data-bs-target="#loginModal"', logged_out_home.data)
+
+    def test_registration_opens_and_returns_to_homepage_modal(self):
+        client = self.app.test_client()
+        registration_page = client.get("/register")
+        self.assertEqual(registration_page.status_code, 302)
+        self.assertIn("/?register=1", registration_page.location)
+        home = client.get(registration_page.location)
+        self.assertEqual(home.status_code, 200)
+        self.assertIn(b'id="registerModal"', home.data)
+        self.assertIn(b'modal-dialog-centered modal-dialog-scrollable', home.data)
+        self.assertIn(b'class="modal-content"', home.data)
+        self.assertIn(b'bootstrap.Modal.getOrCreateInstance(modal).show()', home.data)
+
+        invalid_registration = client.post("/register", data={
+            "account_type": "customer",
+            "full_name": "A",
+            "email": "invalid",
+            "username": "x",
+            "phone": "1",
+            "password": "short",
+            "confirm_password": "different",
+        })
+        self.assertEqual(invalid_registration.status_code, 302)
+        self.assertIn("/?register=1", invalid_registration.location)
+        home_with_errors = client.get(invalid_registration.location)
+        self.assertEqual(home_with_errors.status_code, 200)
+        self.assertIn(b"Full name must have at least 3 characters.", home_with_errors.data)
+        self.assertIn(b'value="A"', home_with_errors.data)
+
+if __name__ == "__main__":
+    unittest.main()

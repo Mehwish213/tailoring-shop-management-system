@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import empty, render_pager, order_table with context %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
+  <form class="d-flex gap-2 flex-wrap" method="get">
+    <input class="form-control" style="width:240px" name="q" value="{{ q }}" placeholder="Order ID, customer, phone">
+    <select class="form-select" style="width:190px" name="status" onchange="this.form.submit()"><option value="">All statuses</option>
+      {% for s in statuses %}<option {{ 'selected' if s.name == status }}>{{ s.name }}</option>{% endfor %}</select>
+    <button class="btn btn-outline-primary"><i class="bi bi-search"></i></button></form>
+  <a class="btn btn-primary" href="{{ url_for('orders.new_order') }}"><i class="bi bi-bag-plus"></i> New order</a>
+</div>
+<div class="card border-0 shadow-sm">
+  {% if pager.items %}{{ order_table(pager.items, 'orders.detail') }}{% else %}{{ empty('No orders found.', 'bi-bag') }}{% endif %}
+</div>
+{{ render_pager(pager) }}
+{% endblock %}
